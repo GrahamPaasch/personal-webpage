@@ -138,6 +138,7 @@ ${L.v1?`<p class="note" style="margin:8px 0 0"><a href="${L.v1}" style="color:va
 // Daily Bach counterpoint (spec 38 decision 10): one voice of a WTC fugue against the other voices.
 // Slow only (11/27 amendment "Bach block = slow only"): the block links only the slow tracks + PDFs; full-tempo pages stay published, unlinked.
 // Moves with the lessons (11/27 amendment): "next" on the Tuttle lesson also advances to the next fugue in book order.
+// Paired (11/28 amendment): Tuttle Day N goes with WTC Fugue N.
 const F="https://videos.grahampaasch.com/f/";
 const FUGUES=[
  {n:1,title:"Book I, Fugue 1 in C major, BWV 846",voice:"alto",nv:"four",
@@ -164,17 +165,23 @@ const FUGUES=[
           ["Full, you alone","q = 84",V+"/bwv848-alto-full-noguide"]],
   part:F+"bwv848-alto-viola-part.pdf",score:F+"bwv848-alto-study-score.pdf",
   mp3:[F+"bwv848-alto-slow.mp3",F+"bwv848-alto-slow-noguide.mp3",F+"bwv848-alto-full.mp3",F+"bwv848-alto-full-noguide.mp3"]},
+ {n:4,title:"Book I, Fugue 4 in C♯ minor, BWV 849",voice:"tenor",nv:"five",
+  what:"Five voices, and you play the <b>tenor</b>, the middle one: it sits right in the viola's range, so the part is exactly what Bach wrote, in his C♯ minor (4 sharps) with no octave changes. The voices enter from the bottom up: bass (bar 1), baritone (bar 4), <b>you in bar 7</b>, alto (bar 12), soprano (bar 14). Your lowest note is B♯, the open C string (bar 59); the top is B on the A string. It is in 2/2, mostly half notes, quarters and running 8ths; the click is on every quarter. Bach weaves three subjects: the slow 1st (your bars 7, 25, 38), the running-8ths 2nd (bars 52 and 74), and the repeated-note 3rd (bars 49, 64, 69, 82, 95, 97, 107). Each is marked <b>1st/2nd/3rd SUBJECT (you)</b> on the part. The tracks are piano (soprano, alto, baritone, bass) with a click all the way through.",
+  tracks:[["Slow, with viola guide","q = 66",V+"/bwv849-tenor-slow",1],
+          ["Slow, you alone","q = 66",V+"/bwv849-tenor-slow-noguide"]],
+  part:F+"bwv849-tenor-viola-part.pdf",score:F+"bwv849-tenor-study-score.pdf",
+  mp3:[F+"bwv849-tenor-slow.mp3",F+"bwv849-tenor-slow-noguide.mp3"]},
 ];
-const FUGUES_AHEAD=["Fugue 4 in C♯ minor, BWV 849 (5 voices)","Fugue 5 in D major, BWV 850","…then the rest of Book I in order"];
-const CURRENT_FUGUE=3;
+const FUGUES_AHEAD=["Fugue 5 in D major, BWV 850","Fugue 6 in D minor, BWV 851","…then the rest of Book I in order"];
+const CURRENT_FUGUE=4;
 const FG=FUGUES.find(f=>f.n===CURRENT_FUGUE);
 const PREV=FUGUES.find(f=>f.n===CURRENT_FUGUE-1);
-document.getElementById("bach").innerHTML=`<h3 style="margin:0 0 4px;font-size:1.2rem">${FG.title}: <span style="color:var(--acc)">you play the ${FG.voice}</span></h3>
+document.getElementById("bach").innerHTML=`<h3 style="margin:0 0 4px;font-size:1.2rem">${FG.title}: <span style="color:var(--acc)">you play the ${FG.voice}</span> <span class="note" style="font-size:.9rem">(goes with Day ${FG.n})</span></h3>
 <p style="margin:0 0 10px">${FG.what}</p>
 <div class="row">${FG.tracks.filter(t=>!/-full/.test(t[2])).map(t=>`<a class="btn${t[3]?" go":""}" href="${t[2]}">${t[0]} <span style="opacity:.75;font-size:.88rem">(${t[1]})</span></a>`).join("")}</div>
 <p class="note" style="margin:10px 0 0">Order: slow with the guide until the notes are there, then slow alone. The goal is to hear the other voices while you play yours.</p>
 <p class="note" style="margin:6px 0 0">📄 <a href="${FG.part}" style="color:var(--acc)">Viola part (alto clef, PDF)</a> · <a href="${FG.score}" style="color:var(--acc)">Study score, all ${FG.nv} voices</a> · 🎧 audio only: ${FG.mp3.slice(0,2).map((u,i)=>`<a href="${u}" style="color:var(--mute)">${["slow","slow alone"][i]}</a>`).join(" · ")}</p>
-<p class="note" style="margin:10px 0 0"><b style="color:var(--acc)">It moves with the lesson:</b> when you tell me "next" on the Tuttle lesson, the next fugue takes this one's place too. Coming up: ${FUGUES_AHEAD.join(" · ")}</p>
+<p class="note" style="margin:10px 0 0"><b style="color:var(--acc)">It moves with the lesson:</b> Day ${FG.n} goes with Fugue ${FG.n}, so when you tell me "next" on the Tuttle lesson, Fugue ${FG.n+1} takes this one's place too. Coming up: ${FUGUES_AHEAD.join(" · ")}</p>
 ${PREV?`<p class="note" style="margin:6px 0 0">Previous: <a href="${PREV.tracks[0][2]}" style="color:var(--mute)">${PREV.title}</a> (${PREV.voice}) · <a href="${PREV.part}" style="color:var(--mute)">part</a></p>`:""}`;
 
 // Timeline: last month, this month, next month
