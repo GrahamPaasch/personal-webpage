@@ -3,14 +3,14 @@
   "seven_ball": {
     "lifetime_best_catches": 35,
     "goal_catches": 100,
-    "sessions": 1,
+    "sessions": 2,
     "attempts": 44,
     "all_thrown": 19,
     "flashes": 5,
     "best_catches_project": 7,
     "best_catches_source": "my count (a flash)",
     "best_catches_date": "2026-11-22T11:42:49-06:00",
-    "attempts_per_session": 44.0,
+    "attempts_per_session": 22.0,
     "real_s": 180,
     "shadow_s": 265,
     "catches_measured": false
@@ -18,13 +18,13 @@
   "history": {
     "inverted_box_goal_hours": 50,
     "inverted_box_seconds": 0,
-    "all_patterns_seconds": 1918
+    "all_patterns_seconds": 3410
   },
   "goal_hours": 50,
   "min_session_minutes": 15,
-  "updated": "2026-11-22T13:46:52-06:00",
-  "total_seconds": 1918,
-  "counted_sessions": 1,
+  "updated": "2026-11-29T14:25:06-06:00",
+  "total_seconds": 3410,
+  "counted_sessions": 2,
   "latest_coaching": {
     "session_id": "2026-11-22_114249",
     "title": "7-ball cascade coaching, session 1: 44 attempts, 19 with all seven thrown",
@@ -39,6 +39,16 @@
     "duration_s": 178.1
   },
   "sessions": [
+    {
+      "id": "2026-11-29_140011",
+      "start": "2026-11-29T14:00:11-06:00",
+      "duration_s": 1492,
+      "pattern": "7-ball cascade",
+      "counts": true,
+      "coaching_page_url": null,
+      "headline": null,
+      "metrics": null
+    },
     {
       "id": "2026-11-22_114249",
       "start": "2026-11-22T11:42:49-06:00",
