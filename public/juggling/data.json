@@ -4,15 +4,15 @@
     "lifetime_best_catches": 35,
     "goal_catches": 100,
     "sessions": 2,
-    "attempts": 44,
-    "all_thrown": 19,
+    "attempts": 69,
+    "all_thrown": 36,
     "flashes": 5,
     "best_catches_project": 7,
     "best_catches_source": "my count (a flash)",
     "best_catches_date": "2026-11-22T11:42:49-06:00",
-    "attempts_per_session": 22.0,
-    "real_s": 180,
-    "shadow_s": 265,
+    "attempts_per_session": 34.5,
+    "real_s": 292,
+    "shadow_s": 415,
     "catches_measured": false
   },
   "history": {
@@ -22,21 +22,21 @@
   },
   "goal_hours": 50,
   "min_session_minutes": 15,
-  "updated": "2026-11-29T14:25:06-06:00",
+  "updated": "2026-11-29T17:42:14-06:00",
   "total_seconds": 3410,
   "counted_sessions": 2,
   "latest_coaching": {
-    "session_id": "2026-11-22_114249",
-    "title": "7-ball cascade coaching, session 1: 44 attempts, 19 with all seven thrown",
+    "session_id": "2026-11-29_140011",
+    "title": "7-ball cascade coaching, session 2: 25 attempts, 17 with all seven thrown",
     "pattern": "7-ball cascade",
-    "page_url": "https://videos.grahampaasch.com/juggling-s001-coaching",
-    "mp4_url": "https://videos.grahampaasch.com/v/juggling-s001-coaching.mp4",
+    "page_url": "https://videos.grahampaasch.com/juggling-s002-coaching",
+    "mp4_url": "https://videos.grahampaasch.com/v/juggling-s002-coaching.mp4",
     "poster_url": null,
     "fixes": [
-      "Throw higher: 70 cm too low",
-      "Wider: 46 cm too narrow"
+      "Timing: rushing by 68 ms",
+      "Narrower: 31 cm too wide"
     ],
-    "duration_s": 178.1
+    "duration_s": 125.6
   },
   "sessions": [
     {
@@ -45,9 +45,54 @@
       "duration_s": 1492,
       "pattern": "7-ball cascade",
       "counts": true,
-      "coaching_page_url": null,
-      "headline": null,
-      "metrics": null
+      "coaching_page_url": "https://videos.grahampaasch.com/juggling-s002-coaching",
+      "headline": "25 attempts, 17 with all seven thrown",
+      "metrics": {
+        "pattern": "7-ball cascade",
+        "runs": 25,
+        "all_thrown": 17,
+        "best_run": 41,
+        "throws_per_run": [
+          41,
+          4,
+          20,
+          10,
+          3,
+          2,
+          5,
+          4,
+          10,
+          30,
+          4,
+          7,
+          2,
+          3,
+          8,
+          8,
+          11,
+          7,
+          9,
+          10,
+          12,
+          10,
+          8,
+          14,
+          12
+        ],
+        "catches_per_run": null,
+        "peak_cm": 169.7,
+        "width_cm": 121.9,
+        "beat_ms": 142,
+        "vs_ideal": {
+          "height_cm": 0.1,
+          "width_cm": 30.6,
+          "cross_cm": 4.6,
+          "flight_ms": 1,
+          "beat_ms": -68
+        },
+        "real_s": 112.0,
+        "shadow_s": 150.1
+      }
     },
     {
       "id": "2026-11-22_114249",
