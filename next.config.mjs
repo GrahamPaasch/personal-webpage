@@ -92,6 +92,7 @@ const nextConfig = {
     '/finances': ['./private/finances/**'],
     '/parents2026': ['./private/parents2026/**'],
     '/viola': ['./private/viola/**'],
+    '/date': ['./private/date/**'],
   },
   async redirects() {
     return [
