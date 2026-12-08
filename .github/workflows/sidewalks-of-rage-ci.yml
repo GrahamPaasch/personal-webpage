@@ -51,5 +51,8 @@ jobs:
       - name: Persistence test
         run: npm run test:persistence
 
-      - name: Kill flood-cap test
-        run: npm run test:kill-limit
+      - name: PvP + always-on bots test
+        run: npm run test:pvp
+
+      - name: Stats endpoint test
+        run: npm run test:stats

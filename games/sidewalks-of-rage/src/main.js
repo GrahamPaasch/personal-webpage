@@ -1,24 +1,16 @@
 import Phaser from 'phaser';
-import TitleScene from './scenes/TitleScene.js';
 import GameScene from './scenes/GameScene.js';
+import { STAGE } from './shared/tuning.js';
 
-const config = {
+const game = new Phaser.Game({
   type: Phaser.AUTO,
-  width: 800,
-  height: 600,
+  width: STAGE.VIEW_W,
+  height: STAGE.VIEW_H,
   parent: 'game-container',
+  backgroundColor: '#14101c',
+  pixelArt: true,
   disableVisibilityChange: true,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.NO_CENTER
-  },
-  physics: {
-    default: 'arcade',
-    arcade: {
-      gravity: { y: 0 }
-    }
-  },
-  scene: [TitleScene, GameScene]
-};
-
-new Phaser.Game(config);
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scene: [GameScene]
+});
+window.__game = game; // handy for headless checks

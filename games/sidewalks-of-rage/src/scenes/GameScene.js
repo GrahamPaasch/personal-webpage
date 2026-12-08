@@ -1,1586 +1,651 @@
+// The one scene: a live, server-run tug of war you watch from the title screen and join with a key/tap.
+// Rendering only. Every outcome (hits, KOs, line, rounds) comes from the server (Constitution II);
+// if the server is unreachable, the same simulation runs locally (offline vs-bots fallback).
 import Phaser from 'phaser';
-import Enemy, { ENEMY_HEIGHT, ENEMY_WIDTH } from '../entities/Enemy.js';
 import Client from '../network/Client.js';
-import { MESSAGE_TYPES } from '../network/protocol.js';
-import VirtualDPad from '../ui/VirtualDPad.js';
-import {
-  COMBAT,
-  canHitTarget,
-  applyHitstop,
-  applyKnockback,
-  spawnDamageNumber,
-  spawnHitParticles,
-  spawnDeathExplosion,
-  ComboTracker
-} from '../utils/CombatSystem.js';
+import { MESSAGE_TYPES as T } from '../network/protocol.js';
+import { World } from '../shared/sim.js';
+import { unpackRow } from '../shared/sim.js';
+import { STAGE, SIM, FEEL, FIGHTER, ATTACKS, PIXEL, MOVE, frontX } from '../shared/tuning.js';
+import { TYPES, ST, AK } from '../shared/roster.js';
+import { buildSheet, FW, FH, AX, AY, FRAME_INDEX as FI, portrait } from '../art/characters.js';
+import { sky, farSkyline, midBlocks, nearRow, frontFlag } from '../art/stage.js';
+import { SATIRE, TYPE_INFO } from '../content/satire.js';
+import Input from '../ui/Input.js';
+import { play, toggleMute } from '../ui/sfx.js';
 
-// ─── Humor Content ──────────────────────────────────────────────────────────
-
-const KILL_MESSAGES = [
-  "You've been educated!",
-  'Trust the science!',
-  'Peer reviewed!',
-  'Citation needed!',
-  'Read the study!',
-  "You've been vaccinated!",
-  "That's Dr. Fauci to you!",
-  "Science doesn't care about your feelings!",
-  'Another case study!',
-  'Boosted!',
-  'Flattened that curve!',
-  'Mask off... permanently!',
-  'Your immune system needed backup!',
-  'Double-blind, double-KO!',
-  'Herd immunity achieved!',
-  'Published in Nature!',
-  'FDA approved beatdown!',
-  'Clinical trial: SUCCESS!',
-  'Fact-checked into oblivion!',
-  'Prescription: pain!',
-];
-
-const DEATH_MESSAGES = [
-  "You've done your own research!",
-  "You've questioned everything!",
-  'The internet was right all along!',
-  "Should've taken the horse paste!",
-  'Facebook University wins again!',
-  "Essential oils weren't enough!",
-  "Thoughts and prayers didn't work!",
-  'Mercury retrograde strikes again!',
-  'The crystals have failed you!',
-  "Your chiropractor can't fix this!",
-  'Should have used essential oils!',
-  'The healing crystals shattered!',
-  'Your YouTube degree was revoked!',
-  'Turns out Google is not a doctor!',
-  'The conspiracy was... your health plan!',
-  "You've been Community Noted!",
-  "Ratio'd in the real world!",
-  'De-platformed by reality!',
-  'The algorithm has forsaken you!',
-  'Demonetized!',
-  'Touch grass... too late!',
-];
-
-const WAVE_ANNOUNCEMENTS = [
-  'WAVE {n}: More truthers incoming!',
-  'WAVE {n}: The skeptics are multiplying!',
-  'WAVE {n}: They read a blog post!',
-  'WAVE {n}: Facebook group activated!',
-  'WAVE {n}: Substack army approaches!',
-  'WAVE {n}: Podcast listeners unite!',
-  'WAVE {n}: The comments section is here!',
-  'WAVE {n}: They watched a documentary!',
-  'WAVE {n}: A new podcast just dropped!',
-  'WAVE {n}: The group chat mobilized!',
-  'WAVE {n}: Someone said "sheeple" unironically!',
-  "WAVE {n}: Brunch is over, they're outside!",
-  'WAVE {n}: The algorithm sent backup!',
-];
-
-// ─── GameScene ──────────────────────────────────────────────────────────────
+const FAC = { fauci: { main: '#2ec4c6', dark: '#156e7a', light: '#a8f0ea', hex: 0x2ec4c6 }, rogan: { main: '#f0842c', dark: '#9c4a12', light: '#ffc27a', hex: 0xf0842c } };
+const FONT = '"Courier New", Courier, monospace';
+const txt = (size, color = '#fff6dc', extra = {}) => ({
+  fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold', color, stroke: '#14101c', strokeThickness: Math.max(3, Math.round(size / 4)),
+  shadow: { offsetX: 2, offsetY: 2, color: '#14101c', blur: 0, fill: true, stroke: true }, ...extra
+});
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const lerp = (a, b, t) => a + (b - a) * t;
 
 export default class GameScene extends Phaser.Scene {
-  constructor() {
-    super('GameScene');
-  }
-
-  // ── Asset Loading ─────────────────────────────────────────────────────────
-
-  preload() {
-    const baseUrl = import.meta.env.BASE_URL;
-    this.load.image('background', `${baseUrl}assets/background.png`);
-    this.load.spritesheet('enemy-sprite', `${baseUrl}assets/enemy1.png`, { frameWidth: 240, frameHeight: 240 });
-    this.load.spritesheet('enemy-sprite-left', `${baseUrl}assets/enemy1-left.png`, { frameWidth: 240, frameHeight: 240 });
-    this.load.spritesheet('fauci-right', `${baseUrl}assets/fauci-sheet-fixed.png`, { frameWidth: 128, frameHeight: 128 });
-    this.load.spritesheet('fauci-left', `${baseUrl}assets/fauci-sheet-fixed-left.png`, { frameWidth: 128, frameHeight: 128 });
-  }
-
-  // ── Scene Setup ───────────────────────────────────────────────────────────
+  constructor() { super('GameScene'); }
 
   create() {
-    const { width, height } = this.scale;
-
-    this.setupBackground(width, height);
-    this.setupPlayer(width, height);
-    this.setupPlayerAnimations();
-    this.setupPlayerState(width, height);
-    this.setupHealthBar();
-    this.setupInput();
-    this.setupWaveSystem(width, height);
-    this.setupComboTracker();
-    this.setupEnemies();
-    this.setupScoreUI(width);
-    this.setupBattleLine(width);
-    this.setupRoundEndBanner(width, height);
-    this.setupKillMessageUI(width);
-    this.setupDeathOverlay(width, height);
-    this.setupNetwork(width);
-
-    this.clampPlayerToBounds();
-    this.player.setDepth(this.player.y + this.player.displayHeight * (1 - this.player.originY));
-    this.updatePlayerLabel();
-
-    // Fade in from title screen
-    this.cameras.main.fadeIn(500, 0, 0, 0);
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.client?.disconnect();
-      this.scale?.off('resize', this.updateBattleLineUI, this);
-      this.scale?.off('resize', this.updateRoundEndBannerLayout, this);
-      this.roundEndBannerTween?.stop();
-    });
-  }
-
-  setupBackground(width, height) {
-    const bg = this.add.image(width / 2, height / 2, 'background');
-    bg.setDisplaySize(width, height);
-    bg.setDepth(-100);
-  }
-
-  setupPlayer(width, height) {
-    const playerBodyWidth = 28;
-    const playerBodyHeight = 48;
-    this.player = this.physics.add.sprite(width / 2, height * 0.92, 'fauci-right', 0);
-    this.player.setOrigin(0.5, 1);
-    this.player.setScale(0.5);
-    this.player.body.setAllowGravity(false);
-    this.player.body.setSize(playerBodyWidth * 2, playerBodyHeight * 2);
-    this.player.body.setOffset(
-      (128 - playerBodyWidth * 2) / 2,
-      128 - playerBodyHeight * 2
-    );
-  }
-
-  setupPlayerAnimations() {
-    if (this.anims.exists('fauci-idle-right')) {
-      return;
+    this.cameras.main.setBounds(0, 0, STAGE.WIDTH, STAGE.VIEW_H);
+    this.buildTextures();
+    this.buildStage();
+    this.fighters = new Map(); // id → view
+    this.roster = new Map();
+    this.snaps = [];
+    this.line = 50;
+    this.lineShown = 50;
+    this.lastPush = 0;
+    this.rs = { battleLine: 50, fauciPlayers: 0, roganPlayers: 0, fauciBots: 0, roganBots: 0 };
+    this.score = { fauci: 0, rogan: 0 };
+    this.me = null; // {id, faction, type}
+    this.joinPending = false;
+    this.pred = null;
+    this.mode = 'connecting';
+    this.lastInputSent = { mx: 9, my: 9, t: 0 };
+    this.feed = [];
+    this.input2 = new Input(this);
+    this.isTouch = document.body.classList.contains('touch-enabled');
+    this.buildHud();
+    if (this.isTouch) {
+      this.card.y = -378; // keep the player card clear of the on-screen D-pad
+      this.toastText.y = 178;
+      this.helpText.y = 204;
+      this.statusText.y = 230;
+      this.helpText.setText('D-PAD MOVE   HIT: COMBO   SPECIAL: BIG MOVE   JUMP (+HIT = JUMP KICK)');
     }
-
-    this.anims.create({
-      key: 'fauci-idle-right',
-      frames: [{ key: 'fauci-right', frame: 0 }]
-    });
-    this.anims.create({
-      key: 'fauci-idle-left',
-      frames: [{ key: 'fauci-left', frame: 0 }]
-    });
-    this.anims.create({
-      key: 'fauci-walk-right',
-      frames: this.anims.generateFrameNumbers('fauci-right', { start: 0, end: 2 }),
-      frameRate: 8,
-      repeat: -1
-    });
-    this.anims.create({
-      key: 'fauci-walk-left',
-      frames: this.anims.generateFrameNumbers('fauci-left', { start: 0, end: 2 }),
-      frameRate: 8,
-      repeat: -1
-    });
-    this.anims.create({
-      key: 'fauci-attack-right',
-      frames: this.anims.generateFrameNumbers('fauci-right', { start: 3, end: 5 }),
-      frameRate: 12,
-      repeat: 0
-    });
-    this.anims.create({
-      key: 'fauci-attack-left',
-      frames: this.anims.generateFrameNumbers('fauci-left', { start: 3, end: 5 }),
-      frameRate: 12,
-      repeat: 0
-    });
+    this.buildTitle();
+    this.connect();
+    this.cameras.main.scrollX = frontX(50) - STAGE.VIEW_W / 2;
   }
 
-  setupPlayerState(width, height) {
-    this.facing = 'right';
-    this.playerFaction = null;
-    this.playerBaseTint = null;
-    this.player.play('fauci-idle-right');
-
-    this.playerLabel = this.add.text(this.player.x, this.player.y - this.player.displayHeight - 6, 'PLAYER', {
-      fontFamily: 'Verdana',
-      fontSize: '14px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    this.playerLabel.setOrigin(0.5, 1);
-
-    this.playerMaxHealth = 100;
-    this.playerHealth = this.playerMaxHealth;
-    this.playerHitCooldownMs = 500;
-    this.lastPlayerHitTime = -this.playerHitCooldownMs;
-    this.isPlayerDead = false;
-
-    this.playerSpeed = 200;
-    this.isAttacking = false;
-    this.attackTween = null;
-    this.attackStartTime = -1;
-    this.attackHitEnemies = new Set();
-    this.isMoving = false;
-    this.attackLungeDistance = 18;
-    this.attackDuration = 140;
-    this.attackActiveStartMs = Math.floor(this.attackDuration * 0.22);
-    this.attackActiveEndMs = Math.floor(this.attackDuration * 0.78);
-    this.playerAttackRecoveryMs = 110;
-    this.nextAttackAllowedAt = 0;
-    this.isJumping = false;
-    this.jumpHeight = 28;
-    this.jumpDuration = 240;
-    this.jumpTween = null;
-
-    // Track total kills for this session
-    this.totalKills = 0;
-  }
-
-  setupHealthBar() {
-    this.healthBarConfig = { x: 48, y: 44, width: 170, height: 12 };
-    this.healthLabel = this.add.text(16, 34, 'HP', {
-      fontFamily: 'Verdana',
-      fontSize: '12px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    this.healthLabel.setDepth(1000);
-    this.healthValueText = this.add.text(
-      this.healthBarConfig.x + this.healthBarConfig.width + 8,
-      34,
-      `${this.playerHealth}/${this.playerMaxHealth}`,
-      {
-        fontFamily: 'Verdana',
-        fontSize: '12px',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 3
+  // ------------------------------------------------------------------ textures
+  buildTextures() {
+    const add = (key, canvas) => { if (!this.textures.exists(key)) this.textures.addCanvas(key, canvas); };
+    add('sky', sky());
+    add('far', farSkyline());
+    add('mid', midBlocks());
+    add('near', nearRow());
+    add('flag', frontFlag());
+    this.portraits = {};
+    for (const key of Object.keys(TYPES)) {
+      const { right, left } = buildSheet(key);
+      for (const [suffix, canvas] of [['R', right], ['L', left]]) {
+        const k = `${key}_${suffix}`;
+        if (this.textures.exists(k)) continue;
+        const tex = this.textures.addCanvas(k, canvas);
+        for (let i = 0; i < canvas.width / FW; i += 1) tex.add(i, 0, i * FW, 0, FW, FH);
       }
-    );
-    this.healthValueText.setDepth(1000);
-    this.healthBar = this.add.graphics();
-    this.healthBar.setDepth(999);
-    this.updateHealthBar();
+      add(`${key}_face`, portrait(right));
+    }
   }
 
-  setupInput() {
-    this.keys = this.input.keyboard.addKeys({
-      up: 'W',
-      down: 'S',
-      left: 'A',
-      right: 'D',
-      attack: Phaser.Input.Keyboard.KeyCodes.SPACE,
-      jump: Phaser.Input.Keyboard.KeyCodes.SHIFT
-    });
-    this.cursors = this.input.keyboard.createCursorKeys();
-    const hasTouch = typeof window !== 'undefined' && 'ontouchstart' in window;
-    this.virtualDPad = hasTouch ? new VirtualDPad(this, { enabled: hasTouch }) : null;
+  buildStage() {
+    this.add.image(0, 0, 'sky').setOrigin(0).setScale(PIXEL).setScrollFactor(0).setDepth(-10);
+    this.far = this.add.tileSprite(0, 0, 320, 180, 'far').setOrigin(0).setScale(PIXEL).setScrollFactor(0).setDepth(-9);
+    this.mid = this.add.tileSprite(0, 0, 320, 180, 'mid').setOrigin(0).setScale(PIXEL).setScrollFactor(0).setDepth(-8);
+    this.add.image(0, 0, 'near').setOrigin(0).setScale(PIXEL).setDepth(-5);
+    this.frontGfx = this.add.graphics().setDepth(1);
+    this.flag = this.add.image(0, STAGE.FLOOR_TOP + 6, 'flag').setOrigin(0.5, 1).setScale(PIXEL).setDepth(STAGE.FLOOR_TOP - 1);
+    this.shadowGfx = this.add.graphics().setDepth(2);
+    this.overlayGfx = this.add.graphics().setDepth(1500);
   }
 
-  setupEnemies() {
-    this.enemies = this.physics.add.group();
-    this.maxEnemies = 8;
-    this.scheduleNextEnemySpawn();
-
-    this.physics.add.overlap(
-      this.player,
-      this.enemies,
-      this.handleEnemyPlayerOverlap,
-      this.canEnemyHitPlayer,
-      this
-    );
-  }
-
-  setupScoreUI(width) {
-    this.score = 0;
-    this.scoreText = this.add.text(16, 16, 'Score: 0', {
-      fontFamily: 'Verdana',
-      fontSize: '18px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    this.scoreText.setDepth(1000);
-
-    this.globalScore = { fauci: 0, rogan: 0 };
-    this.globalScoreText = this.add.text(width - 16, 16, '', {
-      fontFamily: 'Verdana',
-      fontSize: '16px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    this.globalScoreText.setOrigin(1, 0);
-    this.globalScoreText.setDepth(1000);
-    this.updateGlobalScoreText();
-  }
-
-  setupBattleLine(width) {
-    this.factionCounts = { fauci: 0, rogan: 0 };
-    this.battleLinePosition = 50;
-    this.battleLineGraphics = this.add.graphics();
-    this.battleLineGraphics.setDepth(1000);
-    const battleLineTextStyle = {
-      fontFamily: 'Verdana',
-      fontSize: '11px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    };
-    this.battleLinePercentText = this.add.text(0, 0, '', battleLineTextStyle);
-    this.battleLinePercentText.setOrigin(0, 0);
-    this.battleLinePercentText.setDepth(1001);
-    this.battleLineCountText = this.add.text(0, 0, '', battleLineTextStyle);
-    this.battleLineCountText.setOrigin(1, 0);
-    this.battleLineCountText.setDepth(1001);
-    this.scale.on('resize', this.updateBattleLineUI, this);
-    this.updateBattleLineUI();
-  }
-
-  setupRoundEndBanner(width, height) {
-    const roundEndTextStyle = {
-      fontFamily: 'Verdana',
-      fontSize: '20px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 4,
-      align: 'center',
-      wordWrap: { width: Math.min(width * 0.7, 420) }
-    };
-    this.roundEndBanner = this.add.container(width / 2, height / 2);
-    this.roundEndBannerBg = this.add.rectangle(0, 0, 0, 0, 0x111827, 0.85);
-    this.roundEndBannerText = this.add.text(0, 0, '', roundEndTextStyle);
-    this.roundEndBannerBg.setOrigin(0.5);
-    this.roundEndBannerText.setOrigin(0.5);
-    this.roundEndBanner.add([this.roundEndBannerBg, this.roundEndBannerText]);
-    this.roundEndBanner.setDepth(1600);
-    this.roundEndBanner.setVisible(false);
-    this.roundEndBanner.setAlpha(0);
-    this.roundEndBannerTween = null;
-    this.scale.on('resize', this.updateRoundEndBannerLayout, this);
-    this.updateRoundEndBannerLayout();
-  }
-
-  setupKillMessageUI(width) {
-    this.killMessageText = this.add.text(width / 2, 90, '', {
-      fontFamily: 'Verdana',
-      fontSize: '20px',
-      color: '#ffff00',
-      stroke: '#000000',
-      strokeThickness: 4
-    });
-    this.killMessageText.setOrigin(0.5, 0.5);
-    this.killMessageText.setDepth(1000);
-    this.killMessageText.setAlpha(0);
-    this.killMessageTween = null;
-  }
-
-  setupDeathOverlay(width, height) {
-    this.deathOverlay = this.add.container(width / 2, height / 2);
-    const deathBg = this.add.rectangle(0, 0, width, height, 0x000000, 0.65);
-    this.deathMessageText = this.add.text(0, -30, '', {
-      fontFamily: 'Verdana',
-      fontSize: '28px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 4,
-      align: 'center',
-      wordWrap: { width: width * 0.8 }
-    });
-    this.deathScoreText = this.add.text(0, 20, '', {
-      fontFamily: 'Verdana',
-      fontSize: '16px',
-      color: '#aaaaaa',
-      stroke: '#000000',
-      strokeThickness: 3,
-      align: 'center'
-    });
-    const respawnText = this.add.text(0, 55, 'Respawning...', {
-      fontFamily: 'Verdana',
-      fontSize: '18px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    deathBg.setOrigin(0.5);
-    this.deathMessageText.setOrigin(0.5, 0.5);
-    this.deathScoreText.setOrigin(0.5, 0.5);
-    respawnText.setOrigin(0.5, 0.5);
-    this.deathOverlay.add([deathBg, this.deathMessageText, this.deathScoreText, respawnText]);
-    this.deathOverlay.setDepth(2000);
-    this.deathOverlay.setVisible(false);
-  }
-
-  setupWaveSystem(width, height) {
-    this.currentWave = 1;
-    this.enemiesKilledThisWave = 0;
-    this.enemiesPerWave = 5;
-    this.waveActive = true;
-
-    this.waveText = this.add.text(width / 2, height * 0.35, '', {
-      fontFamily: 'Verdana',
-      fontSize: '22px',
-      fontStyle: 'bold',
-      color: '#ff8800',
-      stroke: '#000000',
-      strokeThickness: 4,
-      align: 'center',
-      wordWrap: { width: width * 0.8 }
-    });
-    this.waveText.setOrigin(0.5, 0.5);
-    this.waveText.setDepth(1500);
-    this.waveText.setAlpha(0);
-    this.waveTween = null;
-
-    // Show first wave announcement
-    this.showWaveAnnouncement();
-  }
-
-  setupComboTracker() {
-    this.comboTracker = new ComboTracker(this);
-  }
-
-  setupNetwork(width) {
-    this.playerId = null;
-    this.remotePlayers = new Map();
-    this.networkSendInterval = 1000 / 15;
-    this.lastNetworkSend = 0;
-
+  // ------------------------------------------------------------------ network
+  connect() {
+    const url = Client.defaultUrl();
     this.client = new Client({
-      onOpen: () => {
-        this.client.send(MESSAGE_TYPES.PLAYER_JOIN, {
-          x: this.player.x,
-          y: this.player.y,
-          facing: this.facing,
-          isAttacking: this.isAttacking
-        });
+      url,
+      onOpen: () => { this.mode = 'online'; this.setStatus(''); },
+      onClose: () => {
+        if (this.mode === 'offline') return;
+        if (this.mode === 'online' && this.me) this.toast('LOST THE SERVER. RECONNECTING...', '#ff4d5a');
+        this.me = null; this.pred = null; this.joinPending = false;
+        this.mode = 'connecting';
+        this.retries = (this.retries || 0) + 1;
+        if (this.retries >= 3) this.goOffline();
+        else this.time.delayedCall(1500, () => this.client.connect());
       }
     });
-    this.registerNetworkHandlers();
-    this.client.connect();
+    const c = this.client;
+    c.on(T.SNAPSHOT, (p) => this.onSnapshot(p));
+    c.on(T.ROSTER, (p) => this.onRoster(p.fighters || []));
+    c.on(T.ROUND_STATE, (p) => { this.rs = p; });
+    c.on(T.GLOBAL_SCORE, (p) => { this.score = p; });
+    c.on(T.PLAYER_ID, (p) => this.onJoined(p));
+    c.on(T.FACTION_ASSIGNED, () => {});
+    c.on(T.HIT, (p) => this.onHit(p));
+    c.on(T.KO, (p) => this.onKo(p));
+    c.on(T.ROUND_END, (p) => this.onRoundEnd(p.winner));
+    c.on(T.ERROR, (p) => this.toast(p.reason === 'full' ? 'SERVER FULL. WATCHING INSTEAD.' : String(p.reason), '#ff4d5a'));
+    this.setStatus('CONNECTING TO THE WAR...');
+    c.connect();
+    this.time.delayedCall(6000, () => { if (this.mode === 'connecting') this.goOffline(); });
   }
 
-  // ── Player Bounds & Movement ──────────────────────────────────────────────
-
-  clampPlayerToBounds() {
-    const { width, height } = this.scale;
-    const pad = 8;
-    const originX = this.player.originX;
-    const originY = this.player.originY;
-    const left = this.player.displayWidth * originX;
-    const right = this.player.displayWidth * (1 - originX);
-    const top = this.player.displayHeight * originY;
-    const bottom = this.player.displayHeight * (1 - originY);
-    const minX = left + pad;
-    const maxX = width - right - pad;
-    const minY = Math.max(top + pad, height * 0.87);
-    const maxY = height * 0.97 - bottom;
-
-    this.player.x = Phaser.Math.Clamp(this.player.x, minX, maxX);
-    this.player.y = Phaser.Math.Clamp(this.player.y, minY, maxY);
+  goOffline() {
+    if (this.mode === 'offline') return;
+    this.mode = 'offline';
+    try { this.client.disconnect(); } catch { /* ignore */ }
+    this.local = new World();
+    this.localAcc = 0;
+    this.onRoster(this.local.roster());
+    this.setStatus('OFFLINE: SERVER UNREACHABLE. LOCAL WAR VS BOTS.');
   }
 
-  startJump() {
-    if (this.isJumping || !this.player) {
-      return;
-    }
-
-    this.isJumping = true;
-    const startY = this.player.y;
-    const jumpHeight = this.jumpHeight ?? 28;
-    const jumpDuration = this.jumpDuration ?? 240;
-    this.jumpTween?.stop();
-    this.jumpTween = this.tweens.add({
-      targets: this.player,
-      y: startY - jumpHeight,
-      duration: jumpDuration / 2,
-      yoyo: true,
-      ease: 'Quad.out',
-      onComplete: () => {
-        this.isJumping = false;
-        this.jumpTween = null;
-        if (this.player) {
-          this.player.y = startY;
-        }
+  stepOffline(dt) {
+    const w = this.local;
+    this.localAcc += dt;
+    while (this.localAcc >= SIM.TICK_MS) {
+      this.localAcc -= SIM.TICK_MS;
+      for (const e of w.step(SIM.TICK_MS)) {
+        if (e.type === 'HIT') this.onHit(e);
+        else if (e.type === 'KO') this.onKo(e);
+        else if (e.type === 'ROUND_END') this.onRoundEnd(e.winner);
       }
-    });
-  }
-
-  // ── Enemy Spawning & Waves ────────────────────────────────────────────────
-
-  /**
-   * Compute an invisible difficulty modifier based on the battle line position
-   * and the player's faction. Returns a value where:
-   *   > 1.0 = harder enemies (player's faction is winning)
-   *   < 1.0 = easier enemies (player's faction is losing)
-   *   = 1.0 = neutral (no faction, or perfectly tied)
-   *
-   * The modifier scales linearly from 0.6 (max buff) to 1.4 (max debuff)
-   * based on how far the battle line has shifted in the player's favor.
-   */
-  getDifficultyModifier() {
-    if (!this.playerFaction) {
-      return 1.0;
-    }
-
-    const line = this.battleLinePosition ?? 50;
-
-    // How far the player's faction is winning, from -50 (losing hard) to +50 (winning hard)
-    // battleLine > 50 means Fauci is ahead; battleLine < 50 means Rogan is ahead
-    const fauciAdvantage = line - 50;
-    const playerAdvantage = this.playerFaction === 'fauci' ? fauciAdvantage : -fauciAdvantage;
-
-    // Map playerAdvantage (-50..+50) to difficulty modifier (0.6..1.4)
-    // Winning by 50 -> 1.4 (enemies 40% harder)
-    // Losing by 50 -> 0.6 (enemies 40% easier)
-    const modifier = 1.0 + (playerAdvantage / 50) * 0.4;
-    return Phaser.Math.Clamp(modifier, 0.6, 1.4);
-  }
-
-  /**
-   * Compute a spawn rate modifier from the difficulty.
-   * When difficulty is high (winning), enemies spawn faster.
-   * When difficulty is low (losing), enemies spawn slower.
-   * Returns a multiplier for spawn delay (inverse of difficulty).
-   */
-  getSpawnDelayModifier() {
-    const diff = this.getDifficultyModifier();
-    // Invert: harder difficulty -> shorter delays (faster spawns)
-    // diff 1.4 -> delay * 0.71 (faster), diff 0.6 -> delay * 1.67 (slower)
-    return 1.0 / diff;
-  }
-
-  scheduleNextEnemySpawn() {
-    const wave = this.currentWave || 1;
-    const baseMinDelay = Math.max(800, 2000 - wave * 100);
-    const baseMaxDelay = Math.max(1500, 4000 - wave * 150);
-    const spawnMod = this.getSpawnDelayModifier();
-    const minDelay = Math.round(baseMinDelay * spawnMod);
-    const maxDelay = Math.round(baseMaxDelay * spawnMod);
-    this.time.delayedCall(Phaser.Math.Between(minDelay, maxDelay), () => {
-      this.spawnEnemy();
-      this.scheduleNextEnemySpawn();
-    });
-  }
-
-  spawnEnemy() {
-    const wave = this.currentWave || 1;
-    const diffMod = this.getDifficultyModifier();
-    // Winning team faces more enemies on screen at once
-    const maxBonus = Math.round((diffMod - 1.0) * 5);
-    const currentMax = Math.min(this.maxEnemies + Math.floor(wave / 3) + maxBonus, 16);
-    if (this.enemies.countActive(true) >= currentMax) {
-      return;
-    }
-
-    const { width, height } = this.scale;
-    const pad = 8;
-    const halfWidth = ENEMY_WIDTH / 2;
-    const minX = pad + halfWidth;
-    const maxX = width - pad - halfWidth;
-    const minY = Math.max(pad + ENEMY_HEIGHT, height * 0.87);
-    const maxY = height * 0.97;
-
-    const edge = Phaser.Math.Between(0, 3);
-    let x = width / 2;
-    let y = height / 2;
-
-    if (edge === 0) {
-      x = Phaser.Math.Between(minX, maxX);
-      y = minY;
-    } else if (edge === 1) {
-      x = Phaser.Math.Between(minX, maxX);
-      y = maxY;
-    } else if (edge === 2) {
-      x = minX;
-      y = Phaser.Math.Between(minY, maxY);
-    } else {
-      x = maxX;
-      y = Phaser.Math.Between(minY, maxY);
-    }
-
-    try {
-      const enemy = new Enemy(this, x, y, this.isPlayerDead ? null : this.player, -1, diffMod);
-      this.enemies.add(enemy);
-    } catch (err) {
-      console.error('Failed to spawn enemy:', err);
+      if (w.rosterDirty) { w.rosterDirty = false; this.onRoster(w.roster()); }
+      this.rs = w.roundState();
+      this.score = { ...w.score };
+      this.onSnapshot(w.snapshot());
     }
   }
 
-  advanceWave() {
-    this.currentWave += 1;
-    this.enemiesKilledThisWave = 0;
-    this.enemiesPerWave = 5 + Math.floor(this.currentWave * 1.5);
-    this.showWaveAnnouncement();
-  }
-
-  showWaveAnnouncement() {
-    if (!this.waveText) {
-      return;
-    }
-
-    const template = Phaser.Utils.Array.GetRandom(WAVE_ANNOUNCEMENTS);
-    const message = template.replace('{n}', this.currentWave);
-    this.waveText.setText(message);
-    this.waveText.setAlpha(0);
-    this.waveText.setScale(0.8);
-    this.waveTween?.stop();
-    this.waveTween = this.tweens.add({
-      targets: this.waveText,
-      alpha: 1,
-      scale: 1,
-      duration: 300,
-      ease: 'Back.out',
-      onComplete: () => {
-        this.waveTween = this.tweens.add({
-          targets: this.waveText,
-          alpha: 0,
-          scale: 1.1,
-          duration: 2000,
-          delay: 1200,
-          ease: 'Quad.in'
-        });
-      }
-    });
-  }
-
-  // ── Combat Logic ──────────────────────────────────────────────────────────
-
-  isPlayerAttackActive(now = this.time.now) {
-    if (!this.isAttacking || this.isPlayerDead) {
-      return false;
-    }
-
-    const start = typeof this.attackStartTime === 'number' ? this.attackStartTime : -1;
-    if (start < 0) {
-      return true;
-    }
-
-    const elapsed = now - start;
-    return elapsed >= this.attackActiveStartMs && elapsed <= this.attackActiveEndMs;
-  }
-
-  canPlayerHitEnemy(player, enemy) {
-    if (!this.isPlayerAttackActive() || !enemy.active || enemy.isDying) {
-      return false;
-    }
-
-    const facing = this.facing === 'left' ? -1 : 1;
-    return canHitTarget(player, enemy, facing);
-  }
-
-  handlePlayerEnemyOverlap(player, enemy) {
-    if (this.isPlayerDead) {
-      return false;
-    }
-
-    const previousHitTime = enemy.lastHitTime;
-    const defeated = enemy.takeHit(player);
-    const hitLanded = enemy.lastHitTime !== previousHitTime;
-    if (!hitLanded) {
-      return false;
-    }
-
-    applyHitstop(this, player, enemy);
-    applyKnockback(this, player, enemy);
-
-    // Spawn hit particles and damage number
-    const hitX = (player.x + enemy.x) / 2;
-    const hitY = Math.min(player.y, enemy.y) - 10;
-    spawnHitParticles(this, hitX, hitY, 0xffff00, 8);
-    spawnDamageNumber(this, enemy.x, enemy.y - enemy.displayHeight, 1);
-
-    // Register combo hit
-    const comboCount = this.comboTracker.registerHit();
-
-    // Scale screen shake with combo
-    const shakeIntensity = Math.min(0.003 + comboCount * 0.001, 0.012);
-    this.cameras.main.shake(60, shakeIntensity);
-
-    if (defeated) {
-      this.score += 1 * Math.max(1, Math.floor(comboCount / 3));
-      this.totalKills += 1;
-      this.enemiesKilledThisWave += 1;
-      this.scoreText.setText(`Score: ${this.score}`);
-      this.showKillMessage();
-      this.reportKill();
-
-      // Death explosion
-      spawnDeathExplosion(this, enemy.x, enemy.y - enemy.displayHeight / 2, 14);
-      this.comboTracker.registerKill();
-
-      // Check wave advancement
-      if (this.enemiesKilledThisWave >= this.enemiesPerWave) {
-        this.advanceWave();
-      }
-    }
-
-    return true;
-  }
-
-  processPlayerAttackHits(now = this.time.now) {
-    if (!this.isPlayerAttackActive(now)) {
-      return;
-    }
-
-    for (const enemy of this.enemies.getChildren()) {
-      if (!enemy?.active || enemy.isDying) {
-        continue;
-      }
-      if (this.attackHitEnemies.has(enemy)) {
-        continue;
-      }
-      if (!this.canPlayerHitEnemy(this.player, enemy)) {
-        continue;
-      }
-
-      const hitLanded = this.handlePlayerEnemyOverlap(this.player, enemy);
-      if (hitLanded) {
-        this.attackHitEnemies.add(enemy);
-      }
+  sendJoin() {
+    if (this.me || this.joinPending) return;
+    play('jump', 0.01); // unlock audio on a user gesture
+    if (this.mode === 'online') { this.joinPending = true; this.client.join(''); }
+    else if (this.mode === 'offline') {
+      const f = this.local.addHuman('');
+      if (f) { this.onRoster(this.local.roster()); this.onJoined({ id: f.id, faction: f.faction, type: f.type }); }
     }
   }
 
-  canEnemyHitPlayer(player, enemy) {
-    if (this.isPlayerDead || !enemy.active || enemy.isDying) {
-      return false;
-    }
-
+  sendInput(mx, my) {
+    if (this.mode === 'offline') { this.local.setInput(this.me.id, mx, my); return; }
     const now = this.time.now;
-
-    if (Math.abs(player.y - enemy.y) > COMBAT.DEPTH_TOLERANCE) {
-      return false;
+    const L = this.lastInputSent;
+    if (Math.abs(mx - L.mx) > 0.05 || Math.abs(my - L.my) > 0.05 || now - L.t > 250) {
+      this.client.input(Math.round(mx * 100) / 100, Math.round(my * 100) / 100);
+      this.lastInputSent = { mx, my, t: now };
     }
-
-    if (this.isJumping) {
-      return false;
-    }
-
-    if (now < (enemy.knockbackUntil ?? 0) || enemy.inHitstop) {
-      return false;
-    }
-
-    if (this.isAttacking) {
-      const facing = this.facing === 'left' ? -1 : 1;
-      if (canHitTarget(player, enemy, facing)) {
-        return false;
-      }
-    }
-
-    return true;
   }
 
-  handleEnemyPlayerOverlap(player, enemy) {
-    if (this.isPlayerDead || !enemy.active || enemy.isDying) {
-      return;
-    }
+  sendAction(a) {
+    if (this.mode === 'offline') this.local.action(this.me.id, a);
+    else this.client.action(a);
+  }
 
+  // ------------------------------------------------------------------ server messages
+  onRoster(list) {
+    const seen = new Set();
+    for (const r of list) {
+      seen.add(r.id);
+      this.roster.set(r.id, r);
+      if (!this.fighters.has(r.id)) this.fighters.set(r.id, this.makeView(r));
+    }
+    for (const [id, v] of this.fighters) {
+      if (!seen.has(id)) { v.sprite.destroy(); v.tag?.destroy(); v.bubble?.destroy(); this.fighters.delete(id); this.roster.delete(id); }
+    }
+  }
+
+  makeView(r) {
+    const sprite = this.add.sprite(0, -200, `${r.type}_R`, 0).setScale(PIXEL).setOrigin(AX / FW, AY / FH);
+    return { id: r.id, r, sprite, tag: null, bubble: null, bubbleUntil: 0, prev: null, cur: null, freezeUntil: 0, flashUntil: 0, lastState: -1, nextBark: this.time.now + 3000 + Math.random() * 9000 };
+  }
+
+  onSnapshot(p) {
+    this.snaps.push({ at: this.time.now, t: p.t, line: p.line, rows: p.f });
+    if (this.snaps.length > 30) this.snaps.shift();
+    if (p.line !== this.line) this.lastPush = Math.sign(p.line - this.line);
+    this.line = p.line;
+  }
+
+  onJoined(p) {
+    this.joinPending = false;
+    this.me = { id: p.id, faction: p.faction, type: p.type };
+    this.pred = null;
+    this.title.setVisible(false);
+    this.card.setVisible(true);
+    this.cardFace.setTexture(`${p.type}_face`);
+    this.cardName.setText(TYPE_INFO[p.type].name).setColor(FAC[p.faction].main);
+    this.cardFrame.setStrokeStyle(3, FAC[p.faction].hex);
+    this.cardSpecial.setText(SATIRE.players[p.faction].special);
+    this.toast(`DRAFTED: ${SATIRE.factions[p.faction].name}!  ${SATIRE.hud.join.toUpperCase()}`, FAC[p.faction].main, 3200);
+    this.helpText.setVisible(true);
+    this.time.delayedCall(9000, () => this.helpText.setVisible(false));
+  }
+
+  viewFor(id) { return this.fighters.get(id); }
+
+  onHit(p) {
+    const a = this.viewFor(p.a);
+    const v = this.viewFor(p.v);
     const now = this.time.now;
-    if (now - enemy.lastAttackTime < enemy.attackCooldownMs) {
-      return;
-    }
-    if (now - this.lastPlayerHitTime < this.playerHitCooldownMs) {
-      return;
-    }
-
-    enemy.lastAttackTime = now;
-    this.lastPlayerHitTime = now;
-
-    // Play enemy attack animation
-    enemy.playAttackAnim();
-
-    this.damagePlayer(enemy.attackDamage ?? 10, enemy);
+    this.lastHitAt = now;
+    const stop = p.heavy ? FEEL.HITSTOP_HEAVY_MS : FEEL.HITSTOP_MS;
+    if (a) a.freezeUntil = now + stop;
+    if (v) { v.freezeUntil = now + stop; v.flashUntil = now + FEEL.FLASH_MS; }
+    const fac = a ? a.r.faction : 'fauci';
+    const sx = v ? v.sprite.x : p.x;
+    const sy = v ? v.sprite.y - 70 : p.y - 70;
+    this.spark(sx + (a && a.sprite.x > sx ? 10 : -10), sy, fac, p.heavy);
+    const num = this.add.text(sx, sy - 20, `-${p.dmg}`, txt(p.heavy ? 22 : 16, p.heavy ? '#ffd23f' : '#fff6dc')).setOrigin(0.5).setDepth(1600);
+    this.tweens.add({ targets: num, y: sy - 70, alpha: 0, duration: 650, ease: 'Cubic.easeOut', onComplete: () => num.destroy() });
+    const mine = this.me && (p.a === this.me.id || p.v === this.me.id);
+    const cam = this.cameras.main;
+    const onScreen = sx > cam.scrollX - 50 && sx < cam.scrollX + STAGE.VIEW_W + 50;
+    if (mine || (p.heavy && onScreen)) cam.shake(FEEL.SHAKE_MS, p.heavy ? FEEL.SHAKE_HEAVY_AMT : FEEL.SHAKE_AMT);
+    if (onScreen || mine) play(p.heavy ? 'heavy' : 'hit', mine ? 1 : 0.45);
   }
 
-  damagePlayer(amount, source) {
-    if (this.isPlayerDead) {
-      return;
+  spark(x, y, faction, heavy) {
+    const g = this.add.graphics().setDepth(1400).setPosition(x, y);
+    const c = FAC[faction].hex;
+    g.fillStyle(0xffffff, 1);
+    const n = heavy ? 10 : 6;
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * Math.PI * 2;
+      const r = heavy ? 30 : 20;
+      g.fillRect(Math.cos(a) * r - 3, Math.sin(a) * r - 3, 6, 6);
     }
+    g.fillStyle(c, 1);
+    if (faction === 'fauci') { g.fillRect(-15, -4, 30, 8); g.fillRect(-4, -15, 8, 30); } // teal plus
+    else { for (let i = 0; i < 8; i += 1) { const a = (i / 8) * Math.PI * 2; g.fillRect(Math.cos(a) * 12 - 4, Math.sin(a) * 12 - 4, 8, 8); } } // orange starburst
+    g.fillStyle(0xffffff, 1).fillRect(-4, -4, 8, 8);
+    this.tweens.add({ targets: g, scale: heavy ? 1.8 : 1.4, alpha: 0, duration: heavy ? 260 : 180, onComplete: () => g.destroy() });
+  }
 
-    this.playerHealth = Phaser.Math.Clamp(this.playerHealth - amount, 0, this.playerMaxHealth);
-    this.updateHealthBar();
+  onKo(p) {
+    const a = this.viewFor(p.a);
+    const v = this.viewFor(p.v);
+    const fac = a ? a.r.faction : 'fauci';
+    const x = v ? v.sprite.x : p.x;
+    const word = this.add.text(x, (v ? v.sprite.y : p.y) - 150, SATIRE.hud.ko, txt(30, FAC[fac].main)).setOrigin(0.5).setDepth(1650).setAngle(-6).setScale(0.3);
+    this.tweens.add({ targets: word, scale: 1, duration: 160, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: word, alpha: 0, y: word.y - 30, delay: 900, duration: 400, onComplete: () => word.destroy() });
+    const mine = this.me && p.a === this.me.id;
+    if (a) {
+      const info = TYPE_INFO[a.r.type];
+      if (mine || !a.r.human) this.say(a, pick(info.quips), mine ? 2600 : 1800);
+    }
+    const cam = this.cameras.main;
+    if (mine || (x > cam.scrollX && x < cam.scrollX + STAGE.VIEW_W)) play('ko', mine ? 1 : 0.4);
+    if (a && v) this.pushFeed(a, v);
+  }
 
-    // Damage number on player
-    spawnDamageNumber(this, this.player.x, this.player.y - this.player.displayHeight, amount);
-    spawnHitParticles(this, this.player.x, this.player.y - this.player.displayHeight / 2, 0xff4444, 5);
+  pushFeed(a, v) {
+    const name = (x) => (this.me && x.id === this.me.id ? SATIRE.hud.you : (x.r.human ? `P${x.id}` : TYPE_INFO[x.r.type].name));
+    this.feed.unshift({ text: `${name(a)} > ${name(v)}`, color: FAC[a.r.faction].main, t: this.time.now });
+    this.feed.length = Math.min(this.feed.length, 4);
+    this.feedTexts.forEach((t, i) => {
+      const f = this.feed[i];
+      t.setText(f ? f.text : '').setColor(f ? f.color : '#fff');
+    });
+  }
 
-    // Reset combo on taking damage
-    this.comboTracker.reset();
+  onRoundEnd(winner) {
+    play('round', 0.8);
+    const col = FAC[winner];
+    const fromLeft = winner === 'fauci';
+    this.banner.setVisible(true);
+    this.bannerBg.setFillStyle(col.hex);
+    this.bannerHead.setText(pick(SATIRE.roundWin[winner]));
+    this.bannerSub.setText(`${SATIRE.factions[winner].name} TAKES THE STREET   ·   ROUNDS ${this.score.fauci ?? 0} - ${this.score.rogan ?? 0}`);
+    this.banner.x = fromLeft ? -STAGE.VIEW_W : STAGE.VIEW_W;
+    this.tweens.add({ targets: this.banner, x: 0, duration: 380, ease: 'Back.easeOut' });
+    this.time.delayedCall(3600, () => this.tweens.add({ targets: this.banner, x: fromLeft ? STAGE.VIEW_W : -STAGE.VIEW_W, duration: 300, onComplete: () => this.banner.setVisible(false) }));
+  }
 
-    this.player.setTint(0xffb3b3);
-    this.time.delayedCall(120, () => {
-      if (this.player.active) {
-        if (this.playerBaseTint) {
-          this.player.setTint(this.playerBaseTint);
-        } else {
-          this.player.clearTint();
+  // ------------------------------------------------------------------ speech
+  say(view, text, ms = 1600) {
+    if (!view.bubble) {
+      view.bubble = this.add.text(0, 0, '', {
+        fontFamily: FONT, fontSize: '13px', fontStyle: 'bold', color: '#14101c', backgroundColor: '#f4e9c9', padding: { x: 5, y: 3 }
+      }).setOrigin(0.5, 1).setDepth(1550);
+    }
+    view.bubble.setText(text).setVisible(true);
+    view.bubbleUntil = this.time.now + ms;
+  }
+
+  // ------------------------------------------------------------------ HUD
+  buildHud() {
+    const D = 2000;
+    const fix = (o) => o.setScrollFactor(0).setDepth(D);
+    const W = STAGE.VIEW_W;
+    fix(this.add.rectangle(0, 0, W, 66, 0x14101c, 0.6).setOrigin(0));
+    this.meter = fix(this.add.graphics());
+    this.meterLabel = fix(this.add.text(W / 2, 6, SATIRE.hud.line, txt(14, '#ffd23f')).setOrigin(0.5, 0));
+    this.leftTeam = fix(this.add.text(186, 48, '', txt(12, FAC.fauci.main)).setOrigin(0, 0));
+    this.rightTeam = fix(this.add.text(W - 186, 48, '', txt(12, FAC.rogan.main)).setOrigin(1, 0));
+    this.scoreText = fix(this.add.text(W / 2, 48, '', txt(12, '#fff6dc')).setOrigin(0.5, 0));
+    fix(this.add.image(166, 30, 'fauci_face').setScale(2));
+    fix(this.add.image(W - 166, 30, 'rogan_face').setScale(2).setFlipX(true));
+    this.statusText = fix(this.add.text(W / 2, 96, '', txt(16, '#ffd23f')).setOrigin(0.5));
+    this.toastText = fix(this.add.text(W / 2, 128, '', txt(18, '#fff6dc')).setOrigin(0.5).setAlpha(0));
+    this.helpText = fix(this.add.text(W / 2, 156, 'MOVE: WASD/ARROWS   ATTACK: SPACE/J   SPECIAL: K   JUMP: SHIFT/L   MUTE: M', txt(12, '#fff6dc')).setOrigin(0.5).setVisible(false));
+    this.respawnText = fix(this.add.text(W / 2, 250, '', txt(26, '#ff4d5a')).setOrigin(0.5));
+    this.feedTexts = [0, 1, 2, 3].map((i) => fix(this.add.text(W - 10, 72 + i * 16, '', txt(11)).setOrigin(1, 0)));
+    this.minimap = fix(this.add.graphics());
+    // player card (bottom-left)
+    this.card = this.add.container(0, 0).setScrollFactor(0).setDepth(D).setVisible(false);
+    const bg = this.add.rectangle(12, 452, 300, 78, 0x14101c, 0.85).setOrigin(0).setStrokeStyle(2, 0xf4e9c9);
+    this.cardFrame = this.add.rectangle(20, 460, 62, 62, 0x241a38).setOrigin(0).setStrokeStyle(3, 0x2ec4c6);
+    this.cardFace = this.add.image(51, 491, 'fauci_face').setScale(3);
+    this.cardName = this.add.text(92, 458, '', txt(16));
+    this.cardHp = this.add.graphics();
+    this.cardSpecial = this.add.text(92, 500, '', txt(11, '#fff6dc'));
+    this.cardSpecialBar = this.add.graphics();
+    this.card.add([bg, this.cardFrame, this.cardFace, this.cardName, this.cardHp, this.cardSpecial, this.cardSpecialBar]);
+    // round banner
+    this.banner = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 10).setVisible(false);
+    this.bannerBg = this.add.rectangle(0, 180, W, 120, 0x2ec4c6).setOrigin(0);
+    const stripe = this.add.rectangle(0, 186, W, 4, 0x14101c).setOrigin(0);
+    const stripe2 = this.add.rectangle(0, 290, W, 4, 0x14101c).setOrigin(0);
+    const extra = this.add.text(W / 2, 196, 'EXTRA! EXTRA!', { fontFamily: FONT, fontSize: '14px', fontStyle: 'bold', color: '#14101c' }).setOrigin(0.5, 0);
+    this.bannerHead = this.add.text(W / 2, 236, '', { fontFamily: FONT, fontSize: '30px', fontStyle: 'bold', color: '#14101c', align: 'center' }).setOrigin(0.5);
+    this.bannerSub = this.add.text(W / 2, 274, '', { fontFamily: FONT, fontSize: '14px', fontStyle: 'bold', color: '#14101c' }).setOrigin(0.5);
+    this.banner.add([this.bannerBg, stripe, stripe2, extra, this.bannerHead, this.bannerSub]);
+  }
+
+  buildTitle() {
+    const W = STAGE.VIEW_W;
+    this.title = this.add.container(0, 0).setScrollFactor(0).setDepth(1900);
+    const dim = this.add.rectangle(0, 70, W, STAGE.VIEW_H - 70, 0x14101c, 0.5).setOrigin(0);
+    const leftSlab = this.add.rectangle(28, 250, 210, 220, FAC.fauci.hex, 0.85).setOrigin(0).setAngle(-3);
+    const rightSlab = this.add.rectangle(W - 238, 250, 210, 220, FAC.rogan.hex, 0.85).setOrigin(0).setAngle(3);
+    const fau = this.add.image(112, 470, 'fauci_R', FI.ss).setScale(3).setOrigin(AX / FW, AY / FH);
+    const rog = this.add.image(W - 118, 470, 'rogan_L', FI.ss).setScale(3).setOrigin((FW - AX) / FW, AY / FH);
+    const fName = this.add.text(133, 262, SATIRE.players.fauci.name, txt(18, '#fff6dc')).setOrigin(0.5, 0);
+    const rName = this.add.text(W - 133, 262, SATIRE.players.rogan.name, txt(18, '#fff6dc')).setOrigin(0.5, 0);
+    const fMotto = this.add.text(133, 288, SATIRE.factions.fauci.motto, txt(11, '#fff6dc', { wordWrap: { width: 180 }, align: 'center' })).setOrigin(0.5, 0);
+    const rMotto = this.add.text(W - 133, 288, SATIRE.factions.rogan.motto, txt(11, '#fff6dc', { wordWrap: { width: 180 }, align: 'center' })).setOrigin(0.5, 0);
+    const small = this.add.text(W / 2, 104, 'SIDEWALKS OF', txt(28, '#fff6dc')).setOrigin(0.5);
+    const rageShadow = this.add.text(W / 2 + 5, 168, 'RAGE', txt(88, '#d8343f', { strokeThickness: 10 })).setOrigin(0.5).setAngle(-3);
+    const rage = this.add.text(W / 2, 162, 'RAGE', txt(88, '#ffd23f', { strokeThickness: 10 })).setOrigin(0.5).setAngle(-3);
+    const vs = this.add.text(W / 2, 266, 'TEAM FAUCI  VS  TEAM ROGAN', txt(20, '#ffffff', { strokeThickness: 6 })).setOrigin(0.5);
+    const tag = this.add.text(W / 2, 228, SATIRE.tagline, txt(15, '#fff6dc')).setOrigin(0.5);
+    const panel = this.add.rectangle(W / 2, 334, 452, 84, 0x14101c, 0.9).setStrokeStyle(2, 0xf4e9c9);
+    const blurb = this.add.text(W / 2, 334, SATIRE.titleBlurb.join('\n'), txt(13, '#fff6dc', { align: 'center', lineSpacing: 8, strokeThickness: 0, shadow: {} })).setOrigin(0.5);
+    this.titleLive = this.add.text(W / 2, 392, '', txt(13, '#a8f0ea')).setOrigin(0.5);
+    this.titlePrompt = this.add.text(W / 2, 424, 'PRESS ENTER OR SPACE  /  TAP TO JOIN', txt(20, '#ffd23f')).setOrigin(0.5);
+    const touchUi = document.body.classList.contains('touch-enabled');
+    if (touchUi) this.titlePrompt.setText('TAP TO JOIN THE WAR');
+    const keys = this.add.text(W / 2, 456, touchUi ? 'D-PAD MOVE · HIT · SPECIAL · JUMP' : 'WASD/ARROWS MOVE · SPACE/J ATTACK · K SPECIAL · SHIFT/L JUMP · M MUTE', txt(11, '#fff6dc')).setOrigin(0.5);
+    this.title.add([dim, leftSlab, rightSlab, fau, rog, fName, rName, fMotto, rMotto, small, rageShadow, rage, vs, tag, panel, blurb, this.titleLive, this.titlePrompt, keys]);
+    this.tweens.add({ targets: this.titlePrompt, alpha: 0.25, duration: 600, yoyo: true, repeat: -1 });
+    this.input.on('pointerdown', () => { if (!this.me) this.sendJoin(); });
+  }
+
+  setStatus(s) { this.statusText.setText(s); }
+
+  toast(s, color = '#fff6dc', ms = 2200) {
+    this.toastText.setText(s).setColor(color).setAlpha(1);
+    this.tweens.killTweensOf(this.toastText);
+    this.tweens.add({ targets: this.toastText, alpha: 0, delay: ms, duration: 400 });
+  }
+
+  // ------------------------------------------------------------------ frame logic
+  frameFor(st, atk, stateT, z, now, type) {
+    if (st === ST.KO) return stateT < 260 ? FI.ko0 : FI.ko1;
+    if (st === ST.HURT) return FI.hurt;
+    if (st === ST.WINDUP) {
+      if (atk === AK.SPECIAL) return stateT < ATTACKS.special.windup / 2 ? FI.sw1 : FI.sw2;
+      if (atk === AK.JUMPKICK) return FI.jk;
+      return atk === AK.LIGHT1 ? FI.l1w : atk === AK.LIGHT2 ? FI.l2w : FI.l3w;
+    }
+    if (st === ST.STRIKE) {
+      if (atk === AK.SPECIAL) return FI.ss;
+      if (atk === AK.JUMPKICK) return FI.jk;
+      return atk === AK.LIGHT1 ? FI.l1s : atk === AK.LIGHT2 ? FI.l2s : FI.l3s;
+    }
+    if (st === ST.RECOVER) return atk === AK.SPECIAL ? FI.sr : atk === AK.JUMPKICK ? FI.jump : FI.lr;
+    if (z > 2) return FI.jump;
+    if (st === ST.WALK) return FI.walk0 + (Math.floor(now / 120) % 4);
+    void type;
+    return Math.floor(now / 480) % 2 ? FI.idle1 : FI.idle0;
+  }
+
+  // interpolated fighter rows at render time
+  sampleRows(now) {
+    const s = this.snaps;
+    if (!s.length) return new Map();
+    const delay = this.mode === 'offline' ? 0 : FEEL.INTERP_DELAY_MS;
+    const rt = now - delay;
+    let i = s.length - 1;
+    while (i > 0 && s[i - 1].at > rt) i -= 1;
+    const b = s[i];
+    const a = i > 0 ? s[i - 1] : b;
+    const t = b.at === a.at ? 1 : Phaser.Math.Clamp((rt - a.at) / (b.at - a.at), 0, 1);
+    const prev = new Map(a.rows.map((r) => [r[0], r]));
+    const out = new Map();
+    for (const r of b.rows) {
+      const u = unpackRow(r);
+      const p = prev.get(r[0]);
+      if (p && Math.abs(p[1] - r[1]) < 200) { u.x = lerp(p[1], r[1], t); u.y = lerp(p[2], r[2], t); u.z = lerp(p[3], r[3], t); }
+      out.set(u.id, u);
+    }
+    const latest = s[s.length - 1];
+    if (this.me) {
+      const mine = latest.rows.find((r) => r[0] === this.me.id);
+      if (mine) out.set(this.me.id, { ...unpackRow(mine), latest: true });
+    }
+    return out;
+  }
+
+  update(time, delta) {
+    const now = time;
+    if (this.mode === 'offline') this.stepOffline(delta);
+
+    // input
+    const actions = this.input2.drain();
+    if (actions.includes('mute')) this.toast(toggleMute() ? 'MUTED' : 'SOUND ON');
+    if (!this.me && (actions.includes('join') || actions.includes('light'))) this.sendJoin();
+    const mv = this.input2.move;
+    if (this.me) {
+      this.sendInput(mv.mx, mv.my);
+      for (const a of actions) {
+        if (a === 'light' || a === 'special' || a === 'jump') {
+          this.sendAction(a);
+          if (a === 'jump') play('jump', 0.5);
         }
       }
-    });
+    }
 
-    this.cameras.main.shake(120, 0.006);
-
-    if (source) {
-      const knockback = new Phaser.Math.Vector2(this.player.x - source.x, this.player.y - source.y);
-      if (knockback.lengthSq() < 0.001) {
-        knockback.set(0, 1);
-      } else {
-        knockback.normalize();
+    const rows = this.sampleRows(now);
+    this.shadowGfx.clear();
+    this.overlayGfx.clear();
+    let meRow = null;
+    for (const [id, v] of this.fighters) {
+      const r = rows.get(id);
+      const spr = v.sprite;
+      if (!r || r.state === ST.DEAD) { spr.setVisible(false); v.tag?.setVisible(false); v.bubble?.setVisible(false); continue; }
+      const frozen = now < v.freezeUntil;
+      let x = r.x;
+      let y = r.y;
+      // own fighter: client-side prediction for movement, eased back to the server
+      if (this.me && id === this.me.id) {
+        meRow = r;
+        if (!this.pred) this.pred = { x: r.x, y: r.y };
+        const free = (r.state === ST.IDLE || r.state === ST.WALK);
+        if (free && !frozen) {
+          const t = TYPES[v.r.type];
+          this.pred.x += mv.mx * MOVE.SPEED_X * t.speed * (delta / 1000);
+          this.pred.y += mv.my * MOVE.SPEED_Y * t.speed * (delta / 1000);
+          this.pred.y = Phaser.Math.Clamp(this.pred.y, STAGE.FLOOR_TOP, STAGE.FLOOR_BOTTOM);
+          this.pred.x = Phaser.Math.Clamp(this.pred.x, 30, STAGE.WIDTH - 30);
+        }
+        const k = free ? 0.12 : 0.35;
+        this.pred.x = lerp(this.pred.x, r.x, k);
+        this.pred.y = lerp(this.pred.y, r.y, k);
+        if (Math.abs(this.pred.x - r.x) > 160) this.pred.x = r.x;
+        x = this.pred.x; y = this.pred.y;
       }
-      this.tweens.add({
-        targets: this.player,
-        x: this.player.x + knockback.x * 18,
-        y: this.player.y + knockback.y * 14,
-        duration: 80,
-        yoyo: true,
-        ease: 'Quad.out'
-      });
-    }
-
-    if (this.playerHealth <= 0) {
-      this.triggerPlayerDeath();
-    }
-  }
-
-  // ── Player Death & Respawn ────────────────────────────────────────────────
-
-  triggerPlayerDeath() {
-    if (this.isPlayerDead) {
-      return;
-    }
-
-    this.isPlayerDead = true;
-    this.playerHealth = 0;
-    this.updateHealthBar();
-    this.tweens.killTweensOf(this.player);
-    this.isAttacking = false;
-    this.attackTween = null;
-    this.attackStartTime = -1;
-    this.isMoving = false;
-    this.isJumping = false;
-    this.jumpTween = null;
-
-    this.player.setVisible(false);
-    this.player.body.enable = false;
-    this.playerLabel.setVisible(false);
-
-    this.cameras.main.shake(180, 0.01);
-    this.showDeathOverlay();
-    this.setEnemyTargets(null);
-
-    // Reset combo
-    this.comboTracker.reset();
-
-    const respawnDelay = Phaser.Math.Between(2000, 3000);
-    this.time.delayedCall(respawnDelay, () => {
-      this.respawnPlayer();
-    });
-  }
-
-  respawnPlayer() {
-    const { width, height } = this.scale;
-
-    this.isPlayerDead = false;
-    this.playerHealth = this.playerMaxHealth;
-    this.lastPlayerHitTime = this.time.now;
-    this.nextAttackAllowedAt = this.time.now;
-    this.updateHealthBar();
-    this.isJumping = false;
-    this.jumpTween = null;
-
-    this.player.setPosition(width / 2, height * 0.92);
-    this.player.setVisible(true);
-    this.player.body.enable = true;
-    this.applyPlayerFactionTint();
-    this.facing = 'right';
-    this.player.play('fauci-idle-right', true);
-    this.player.setDepth(this.player.y + this.player.displayHeight * (1 - this.player.originY));
-    this.playerLabel.setVisible(true);
-    this.updatePlayerLabel();
-    this.clampPlayerToBounds();
-    this.hideDeathOverlay();
-    this.setEnemyTargets(this.player);
-
-    // Brief invincibility flash
-    this.tweens.add({
-      targets: this.player,
-      alpha: 0.3,
-      duration: 100,
-      yoyo: true,
-      repeat: 5,
-      onComplete: () => {
-        if (this.player.active) {
-          this.player.setAlpha(1);
+      if (!frozen) {
+        const key = `${v.r.type}_${r.facing > 0 ? 'R' : 'L'}`;
+        const fr = this.frameFor(r.state, r.atk, r.stateT, r.z, now, v.r.type);
+        if (spr.texture.key !== key) {
+          spr.setTexture(key, fr);
+          spr.setOrigin((r.facing > 0 ? AX : FW - AX) / FW, AY / FH);
+        } else spr.setFrame(fr);
+        spr.setPosition(x, y - r.z);
+        v.x = x; v.y = y;
+        // sounds on state transitions
+        if (r.state !== v.lastState) {
+          const cam = this.cameras.main;
+          const vis = x > cam.scrollX - 40 && x < cam.scrollX + STAGE.VIEW_W + 40;
+          const mine = this.me && id === this.me.id;
+          if (r.state === ST.STRIKE && (vis || mine)) play('swing', mine ? 0.9 : 0.3);
+          if (r.state === ST.WINDUP && r.atk === AK.SPECIAL && (mine || vis)) play('charge', mine ? 1 : 0.3);
+          v.lastState = r.state;
         }
       }
-    });
-  }
-
-  // ── UI Updates ────────────────────────────────────────────────────────────
-
-  showKillMessage() {
-    if (!this.killMessageText) {
-      return;
-    }
-
-    const message = Phaser.Utils.Array.GetRandom(KILL_MESSAGES);
-    this.killMessageText.setText(message);
-    this.killMessageText.setPosition(this.player.x, this.player.y - this.player.displayHeight - 20);
-    this.killMessageText.setAlpha(1);
-    this.killMessageText.setScale(1);
-    this.killMessageTween?.stop();
-    this.killMessageTween = this.tweens.add({
-      targets: this.killMessageText,
-      alpha: 0,
-      scale: 1.06,
-      duration: 2500,
-      ease: 'Quad.out'
-    });
-  }
-
-  showDeathOverlay() {
-    if (!this.deathOverlay || !this.deathMessageText) {
-      return;
-    }
-
-    const message = Phaser.Utils.Array.GetRandom(DEATH_MESSAGES);
-    this.deathMessageText.setText(message);
-    if (this.deathScoreText) {
-      this.deathScoreText.setText(`Score: ${this.score} | Kills: ${this.totalKills} | Wave: ${this.currentWave}`);
-    }
-    this.deathOverlay.setAlpha(0);
-    this.deathOverlay.setVisible(true);
-    this.tweens.add({
-      targets: this.deathOverlay,
-      alpha: 1,
-      duration: 180,
-      ease: 'Quad.out'
-    });
-  }
-
-  hideDeathOverlay() {
-    if (!this.deathOverlay) {
-      return;
-    }
-    this.deathOverlay.setVisible(false);
-  }
-
-  showRoundEndBanner(winner) {
-    if (!this.roundEndBanner || !this.roundEndBannerBg || !this.roundEndBannerText) {
-      return;
-    }
-
-    const faction = winner === 'fauci' || winner === 'rogan' ? winner : null;
-    const label = faction ? `${faction.toUpperCase()} WINS THE ROUND` : 'ROUND COMPLETE';
-    const tint = this.getFactionTint(faction) ?? 0x111827;
-    this.roundEndBannerText.setText(label);
-    this.roundEndBannerBg.setFillStyle(tint, 0.85);
-
-    if (this.roundEndBannerTween) {
-      this.roundEndBannerTween.stop();
-      this.roundEndBannerTween = null;
-    }
-
-    this.roundEndBanner.setVisible(true);
-    this.roundEndBanner.setAlpha(0);
-    this.roundEndBanner.setScale(0.98);
-
-    // Phaser 3.60 removed TweenManager#timeline; use tweens.chain() (same sequential
-    // segments). Without this, showRoundEndBanner() throws on every ROUND_END.
-    this.roundEndBannerTween = this.tweens.chain({
-      targets: this.roundEndBanner,
-      tweens: [
-        { alpha: 1, scale: 1, duration: 200, ease: 'Quad.out' },
-        { alpha: 1, scale: 1, duration: 1600 },
-        { alpha: 0, scale: 1.02, duration: 300, ease: 'Quad.in' }
-      ],
-      onComplete: () => {
-        if (!this.roundEndBanner) {
-          return;
-        }
-        this.roundEndBanner.setVisible(false);
-        this.roundEndBanner.setAlpha(0);
-        this.roundEndBanner.setScale(1);
+      spr.setVisible(true);
+      spr.setDepth(y);
+      if (now < v.flashUntil) spr.setTintFill(0xffffff); else spr.clearTint();
+      const blinkKo = r.state === ST.KO && r.stateT > FIGHTER.KO_MS - 600 && Math.floor(now / 80) % 2;
+      spr.setAlpha(blinkKo ? 0.15 : r.invuln ? (Math.floor(now / 90) % 2 ? 0.45 : 0.9) : 1);
+      // shadow (flat, matte: the only thing on the ground under a fighter)
+      const sw = Math.max(18, 34 - r.z / 8);
+      this.shadowGfx.fillStyle(0x24242b, 0.6).fillEllipse(x, y + 1, sw * 2, 10);
+      // overlay: hp bar when hurt, human marker
+      const headY = y - r.z - 150;
+      const mine = this.me && id === this.me.id;
+      const fc = FAC[v.r.faction];
+      if (r.hp < 100 && r.state !== ST.KO) {
+        this.overlayGfx.fillStyle(0x14101c, 0.9).fillRect(x - 21, headY + 8, 42, 6);
+        this.overlayGfx.fillStyle(r.hp > 35 ? fc.hex : 0xff4d5a, 1).fillRect(x - 20, headY + 9, 40 * (r.hp / 100), 4);
       }
-    });
-  }
-
-  updateHealthBar() {
-    if (!this.healthBar) {
-      return;
-    }
-
-    const { x, y, width, height } = this.healthBarConfig;
-    const ratio = Phaser.Math.Clamp(this.playerHealth / this.playerMaxHealth, 0, 1);
-    this.healthBar.clear();
-
-    // Background
-    this.healthBar.fillStyle(0x000000, 0.6);
-    this.healthBar.fillRect(x - 2, y - 2, width + 4, height + 4);
-    this.healthBar.fillStyle(0x3a3a3a, 1);
-    this.healthBar.fillRect(x, y, width, height);
-
-    // Health bar with gradient color based on health
-    let barColor;
-    if (ratio > 0.6) {
-      barColor = 0x3bd16f;
-    } else if (ratio > 0.35) {
-      barColor = 0xf5a623;
-    } else {
-      barColor = 0xd63b3b;
-    }
-    this.healthBar.fillStyle(barColor, 1);
-    this.healthBar.fillRect(x, y, width * ratio, height);
-
-    // Highlight line on top of health bar
-    if (ratio > 0) {
-      this.healthBar.fillStyle(0xffffff, 0.2);
-      this.healthBar.fillRect(x, y, width * ratio, 2);
-    }
-
-    if (this.healthValueText) {
-      this.healthValueText.setText(`${Math.ceil(this.playerHealth)}/${this.playerMaxHealth}`);
-    }
-  }
-
-  updateBattleLineUI() {
-    if (!this.battleLineGraphics) {
-      return;
-    }
-
-    const { width } = this.scale;
-    const barPadding = 16;
-    const barHeight = 8;
-    const barWidth = Math.max(0, width - barPadding * 2);
-    const barX = barPadding;
-    const barY = 4;
-
-    const position = Phaser.Math.Clamp(this.battleLinePosition ?? 50, 0, 100);
-    const markerX = barX + (position / 100) * barWidth;
-
-    const fauciColor = this.getFactionTint('fauci') ?? 0x3b82f6;
-    const roganColor = this.getFactionTint('rogan') ?? 0xef4444;
-
-    this.battleLineGraphics.clear();
-    this.battleLineGraphics.fillStyle(0x000000, 0.55);
-    this.battleLineGraphics.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
-    this.battleLineGraphics.fillStyle(fauciColor, 1);
-    this.battleLineGraphics.fillRect(barX, barY, Math.max(0, markerX - barX), barHeight);
-    this.battleLineGraphics.fillStyle(roganColor, 1);
-    this.battleLineGraphics.fillRect(markerX, barY, Math.max(0, barX + barWidth - markerX), barHeight);
-    this.battleLineGraphics.lineStyle(2, 0xffffff, 1);
-    this.battleLineGraphics.lineBetween(markerX, barY - 2, markerX, barY + barHeight + 2);
-
-    if (this.battleLinePercentText && this.battleLineCountText) {
-      const textY = barY + barHeight + 4;
-      this.battleLinePercentText.setPosition(barX, textY);
-      this.battleLineCountText.setPosition(barX + barWidth, textY);
-      const percentValue = Math.round(position);
-      const fauciCount = Number.isFinite(this.factionCounts?.fauci) ? this.factionCounts.fauci : 0;
-      const roganCount = Number.isFinite(this.factionCounts?.rogan) ? this.factionCounts.rogan : 0;
-      this.battleLinePercentText.setText(`LINE ${percentValue}%`);
-      this.battleLineCountText.setText(`FAUCI ${fauciCount} | ROGAN ${roganCount}`);
-    }
-  }
-
-  updateRoundEndBannerLayout() {
-    if (!this.roundEndBanner || !this.roundEndBannerBg || !this.roundEndBannerText) {
-      return;
-    }
-
-    const { width, height } = this.scale;
-    const bannerWidth = Math.min(width * 0.8, 480);
-    const bannerHeight = Math.max(48, Math.min(72, height * 0.18));
-    this.roundEndBanner.setPosition(width / 2, height / 2);
-    this.roundEndBannerBg.setSize(bannerWidth, bannerHeight);
-    this.roundEndBannerText.setWordWrapWidth(bannerWidth - 32);
-  }
-
-  updateGlobalScoreText() {
-    if (!this.globalScoreText) {
-      return;
-    }
-    const fauci = this.globalScore?.fauci ?? 0;
-    const rogan = this.globalScore?.rogan ?? 0;
-    this.globalScoreText.setText(`FAUCI ${fauci} | ROGAN ${rogan}`);
-  }
-
-  reportKill() {
-    if (!this.client || !this.playerId) {
-      return;
-    }
-    this.client.sendKill();
-  }
-
-  setEnemyTargets(target) {
-    this.enemies.getChildren().forEach((enemy) => {
-      if (enemy) {
-        enemy.target = target;
+      if (v.r.human) {
+        const bob = Math.sin(now / 160) * 3;
+        this.overlayGfx.fillStyle(mine ? 0xffffff : fc.hex, 1).fillTriangle(x - 8, headY - 4 + bob, x + 8, headY - 4 + bob, x, headY + 5 + bob);
+        if (!v.tag) v.tag = this.add.text(0, 0, '', txt(12)).setOrigin(0.5, 1).setDepth(1560);
+        v.tag.setText(mine ? SATIRE.hud.you : `P${id}`).setColor(mine ? '#ffffff' : fc.main).setPosition(x, headY - 6 + bob).setVisible(true);
       }
-    });
-  }
-
-  // ── Network Handlers ──────────────────────────────────────────────────────
-
-  registerNetworkHandlers() {
-    this.client.on(MESSAGE_TYPES.PLAYER_ID, ({ payload }) => {
-      this.playerId = payload?.id || null;
-      if (this.playerId && this.remotePlayers.has(this.playerId)) {
-        this.removeRemotePlayer(this.playerId);
+      // bot barks (cosmetic, client-side)
+      if (!v.r.human && now > v.nextBark && r.state !== ST.KO) {
+        v.nextBark = now + 6000 + Math.random() * 14000;
+        const cam = this.cameras.main;
+        if (x > cam.scrollX + 40 && x < cam.scrollX + STAGE.VIEW_W - 40 && Math.random() < 0.5) this.say(v, pick(SATIRE.bubbles[v.r.faction]));
       }
-    });
-
-    this.client.on(MESSAGE_TYPES.FACTION_ASSIGNED, ({ payload }) => {
-      const faction = payload?.faction;
-      this.setPlayerFaction(faction);
-    });
-
-    this.client.on(MESSAGE_TYPES.ROUND_STATE, ({ payload }) => {
-      if (!payload) {
-        return;
-      }
-      const battleLine = Number(payload.battleLine);
-      if (Number.isFinite(battleLine)) {
-        this.battleLinePosition = Phaser.Math.Clamp(battleLine, 0, 100);
-      }
-      this.factionCounts = {
-        fauci: Number.isFinite(payload.fauciPlayers) ? payload.fauciPlayers : 0,
-        rogan: Number.isFinite(payload.roganPlayers) ? payload.roganPlayers : 0
-      };
-      this.updateBattleLineUI();
-    });
-
-    this.client.on(MESSAGE_TYPES.ROUND_END, ({ payload }) => {
-      const winner = payload?.winner;
-      this.showRoundEndBanner(winner);
-    });
-
-    this.client.on(MESSAGE_TYPES.GLOBAL_SCORE, ({ payload }) => {
-      if (!payload) {
-        return;
-      }
-      const fauci = Number.isFinite(payload.fauci) ? payload.fauci : this.globalScore?.fauci ?? 0;
-      const rogan = Number.isFinite(payload.rogan) ? payload.rogan : this.globalScore?.rogan ?? 0;
-      this.globalScore = { fauci, rogan };
-      this.updateGlobalScoreText();
-    });
-
-    this.client.on(MESSAGE_TYPES.GAME_STATE, ({ payload }) => {
-      const players = Array.isArray(payload?.players) ? payload.players : [];
-      for (const player of players) {
-        this.upsertRemotePlayer(player);
-      }
-    });
-
-    this.client.on(MESSAGE_TYPES.PLAYER_JOINED, ({ payload }) => {
-      if (payload) {
-        this.upsertRemotePlayer(payload);
-      }
-    });
-
-    this.client.on(MESSAGE_TYPES.PLAYER_MOVE, ({ payload }) => {
-      if (!payload || !payload.id || payload.id === this.playerId) {
-        return;
-      }
-      this.upsertRemotePlayer(payload);
-    });
-
-    this.client.on(MESSAGE_TYPES.PLAYER_ATTACK, ({ payload }) => {
-      if (!payload || !payload.id || payload.id === this.playerId) {
-        return;
-      }
-      this.playRemoteAttack(payload);
-    });
-
-    this.client.on(MESSAGE_TYPES.PLAYER_LEFT, ({ payload }) => {
-      const id = payload?.id;
-      if (id) {
-        this.removeRemotePlayer(id);
-      }
-    });
-  }
-
-  // ── Remote Player Management ──────────────────────────────────────────────
-
-  normalizeFacing(facing) {
-    return facing === 'left' ? 'left' : 'right';
-  }
-
-  setSpriteDepth(sprite) {
-    sprite.setDepth(sprite.y + sprite.displayHeight * (1 - sprite.originY));
-  }
-
-  getFactionTint(faction) {
-    if (faction === 'fauci') {
-      return 0x3b82f6;
-    }
-    if (faction === 'rogan') {
-      return 0xef4444;
-    }
-    return null;
-  }
-
-  applyFactionTint(sprite, faction) {
-    const tint = this.getFactionTint(faction);
-    if (tint) {
-      sprite.setTint(tint);
-    } else {
-      sprite.clearTint();
-    }
-  }
-
-  applyPlayerFactionTint() {
-    if (!this.player) {
-      return;
-    }
-    const tint = this.getFactionTint(this.playerFaction);
-    this.playerBaseTint = tint;
-    if (tint) {
-      this.player.setTint(tint);
-    } else {
-      this.player.clearTint();
-    }
-  }
-
-  setPlayerFaction(faction) {
-    if (faction !== 'fauci' && faction !== 'rogan') {
-      return;
-    }
-    if (this.playerFaction === faction) {
-      return;
-    }
-    this.playerFaction = faction;
-    if (this.playerLabel) {
-      this.playerLabel.setText(faction.toUpperCase());
-    }
-    this.applyPlayerFactionTint();
-  }
-
-  getRemoteLabelText(archetype, faction) {
-    if (archetype) {
-      return archetype;
-    }
-    if (faction) {
-      return faction.toUpperCase();
-    }
-    return 'PLAYER';
-  }
-
-  setRemoteLabelTint(label, faction) {
-    if (!label) {
-      return;
-    }
-    const tint = this.getFactionTint(faction);
-    if (tint) {
-      label.setTint(tint);
-    } else {
-      label.clearTint();
-    }
-  }
-
-  positionRemoteLabel(label, sprite) {
-    if (!label || !sprite) {
-      return;
-    }
-    const offset = 6;
-    label.setPosition(sprite.x, sprite.y - sprite.displayHeight - offset);
-    label.setDepth(sprite.depth + 1);
-  }
-
-  syncRemoteLabel(entry, playerState) {
-    if (!entry || !entry.label || !entry.sprite) {
-      return;
-    }
-    const faction = playerState?.faction || entry.faction;
-    const archetype = playerState?.archetype || entry.archetype;
-    const text = this.getRemoteLabelText(archetype, faction);
-    if (text !== entry.label.text) {
-      entry.label.setText(text);
-    }
-    this.setRemoteLabelTint(entry.label, faction);
-    this.positionRemoteLabel(entry.label, entry.sprite);
-  }
-
-  upsertRemotePlayer(playerState) {
-    const id = playerState?.id;
-    if (!id || id === this.playerId) {
-      return;
-    }
-
-    if (this.remotePlayers.has(id)) {
-      this.updateRemotePlayer(playerState);
-      if (playerState.isAttacking) {
-        this.playRemoteAttack(playerState);
-      }
-      return;
-    }
-
-    this.createRemotePlayer(playerState);
-    if (playerState.isAttacking) {
-      this.playRemoteAttack(playerState);
-    }
-  }
-
-  createRemotePlayer(playerState) {
-    const id = playerState.id;
-    if (!id || id === this.playerId) {
-      return;
-    }
-
-    const x = typeof playerState.x === 'number' ? playerState.x : this.player.x;
-    const y = typeof playerState.y === 'number' ? playerState.y : this.player.y;
-    const facing = this.normalizeFacing(playerState.facing);
-    const faction = playerState.faction;
-    const archetype = playerState.archetype;
-    const sprite = this.add.sprite(x, y, 'fauci-right', 0);
-    sprite.setOrigin(0.5, 1);
-    this.applyFactionTint(sprite, faction);
-    sprite.play(`fauci-idle-${facing}`, true);
-    this.setSpriteDepth(sprite);
-
-    const labelText = this.getRemoteLabelText(archetype, faction);
-    const label = this.add.text(x, y - sprite.displayHeight - 6, labelText, {
-      fontFamily: 'Verdana',
-      fontSize: '12px',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 3
-    });
-    label.setOrigin(0.5, 1);
-    this.setRemoteLabelTint(label, faction);
-    this.positionRemoteLabel(label, sprite);
-
-    this.remotePlayers.set(id, { sprite, facing, faction, archetype, label });
-  }
-
-  updateRemotePlayer(playerState) {
-    const id = playerState.id;
-    const entry = this.remotePlayers.get(id);
-    if (!entry) {
-      this.createRemotePlayer(playerState);
-      return;
-    }
-
-    const sprite = entry.sprite;
-    const previousX = sprite.x;
-    const previousY = sprite.y;
-    const x = typeof playerState.x === 'number' ? playerState.x : sprite.x;
-    const y = typeof playerState.y === 'number' ? playerState.y : sprite.y;
-    sprite.setPosition(x, y);
-    this.setSpriteDepth(sprite);
-
-    const faction = playerState.faction || entry.faction;
-    if (faction !== entry.faction) {
-      entry.faction = faction;
-      this.applyFactionTint(sprite, faction);
-    }
-
-    const facing = this.normalizeFacing(playerState.facing || entry.facing);
-    entry.facing = facing;
-    const archetype = playerState.archetype || entry.archetype;
-    if (archetype !== entry.archetype) {
-      entry.archetype = archetype;
-    }
-    this.syncRemoteLabel(entry, playerState);
-
-    const moved = Math.hypot(x - previousX, y - previousY) > 0.5;
-    const attackAnim = sprite.anims.currentAnim?.key?.startsWith('fauci-attack-') && sprite.anims.isPlaying;
-    if (!attackAnim) {
-      const animKey = moved ? `fauci-walk-${facing}` : `fauci-idle-${facing}`;
-      if (sprite.anims.currentAnim?.key !== animKey) {
-        sprite.play(animKey, true);
-      }
-    }
-  }
-
-  playRemoteAttack(playerState) {
-    const id = playerState.id;
-    let entry = this.remotePlayers.get(id);
-    if (!entry) {
-      this.createRemotePlayer(playerState);
-      entry = this.remotePlayers.get(id);
-    }
-
-    if (!entry) {
-      return;
-    }
-
-    const sprite = entry.sprite;
-    const x = typeof playerState.x === 'number' ? playerState.x : sprite.x;
-    const y = typeof playerState.y === 'number' ? playerState.y : sprite.y;
-    sprite.setPosition(x, y);
-    this.setSpriteDepth(sprite);
-
-    const faction = playerState.faction || entry.faction;
-    if (faction !== entry.faction) {
-      entry.faction = faction;
-      this.applyFactionTint(sprite, faction);
-    }
-
-    const facing = this.normalizeFacing(playerState.facing || entry.facing);
-    entry.facing = facing;
-    const archetype = playerState.archetype || entry.archetype;
-    if (archetype !== entry.archetype) {
-      entry.archetype = archetype;
-    }
-    this.syncRemoteLabel(entry, playerState);
-
-    const attackAnim = `fauci-attack-${facing}`;
-    sprite.play(attackAnim, true);
-    sprite.once('animationcomplete', () => {
-      if (!sprite.active) {
-        return;
-      }
-      sprite.play(`fauci-idle-${facing}`, true);
-    });
-  }
-
-  removeRemotePlayer(id) {
-    const entry = this.remotePlayers.get(id);
-    if (!entry) {
-      return;
-    }
-
-    entry.sprite.destroy();
-    if (entry.label) {
-      entry.label.destroy();
-    }
-    this.remotePlayers.delete(id);
-  }
-
-  // ── Main Game Loop ────────────────────────────────────────────────────────
-
-  update(_, delta) {
-    const dpadState = this.virtualDPad ? this.virtualDPad.getInputState() : null;
-    if (this.isPlayerDead) {
-      return;
-    }
-
-    const now = this.time.now;
-
-    const jumpPressed = dpadState?.jumpJustPressed || Phaser.Input.Keyboard.JustDown(this.keys.jump);
-    if (jumpPressed && !this.isJumping && !this.isAttacking) {
-      this.startJump();
-    }
-
-    const dt = delta / 1000;
-    let moveX = 0;
-    let moveY = 0;
-
-    if (!this.isAttacking && !this.isJumping) {
-      if (this.keys.left.isDown || this.cursors.left.isDown) moveX -= 1;
-      if (this.keys.right.isDown || this.cursors.right.isDown) moveX += 1;
-      if (this.keys.up.isDown || this.cursors.up.isDown) moveY -= 1;
-      if (this.keys.down.isDown || this.cursors.down.isDown) moveY += 1;
-      if (dpadState) {
-        moveX += dpadState.moveX;
-        moveY += dpadState.moveY;
+      if (v.bubble) {
+        if (now > v.bubbleUntil) v.bubble.setVisible(false);
+        else v.bubble.setPosition(x, headY - (v.r.human ? 24 : 2));
       }
     }
 
-    if (moveX !== 0 || moveY !== 0) {
-      const len = Math.hypot(moveX, moveY);
-      moveX /= len;
-      moveY /= len;
-    }
-
-    this.isMoving = moveX !== 0 || moveY !== 0;
-
-    if (moveX < 0) {
-      this.facing = 'left';
-    } else if (moveX > 0) {
-      this.facing = 'right';
-    }
-
-    const facingKey = this.facing === 'left' ? 'left' : 'right';
-    const attackAnim = `fauci-attack-${facingKey}`;
-    const walkAnim = `fauci-walk-${facingKey}`;
-    const idleAnim = `fauci-idle-${facingKey}`;
-
-    if (!this.isAttacking && !this.isJumping) {
-      const speedX = this.playerSpeed;
-      const speedY = this.playerSpeed * 0.75;
-      this.player.x += moveX * speedX * dt;
-      this.player.y += moveY * speedY * dt;
-    }
-
-    const attackPressed = Phaser.Input.Keyboard.JustDown(this.keys.attack) || dpadState?.attackJustPressed;
-    if (attackPressed && !this.isAttacking && !this.isJumping && now >= this.nextAttackAllowedAt) {
-      this.isAttacking = true;
-      this.attackStartTime = now;
-      this.attackHitEnemies.clear();
-      this.player.play(attackAnim, true);
-      this.client?.send(MESSAGE_TYPES.PLAYER_ATTACK, {
-        x: this.player.x,
-        y: this.player.y,
-        facing: this.facing
-      });
-
-      this.nextAttackAllowedAt = now + this.attackDuration + (this.playerAttackRecoveryMs ?? 0);
-
-      const facing = this.facing === 'left' ? -1 : 1;
-      const lungeDir = new Phaser.Math.Vector2(facing, 0);
-      if (moveY !== 0) {
-        lungeDir.y = moveY * 0.35;
-        lungeDir.normalize();
-      }
-
-      this.attackTween?.stop();
-      this.attackTween = this.tweens.add({
-        targets: this.player,
-        x: this.player.x + lungeDir.x * this.attackLungeDistance,
-        y: this.player.y + lungeDir.y * this.attackLungeDistance * 0.85,
-        duration: this.attackDuration / 2,
-        yoyo: true,
-        ease: 'Quad.out',
-        onComplete: () => {
-          this.isAttacking = false;
-          this.attackTween = null;
-        }
-      });
-    }
-
-    this.processPlayerAttackHits(now);
-
-    if (this.isAttacking) {
-      if (this.player.anims.currentAnim?.key !== attackAnim) {
-        this.player.play(attackAnim, true);
-      }
-    } else if (this.isMoving) {
-      if (this.player.anims.currentAnim?.key !== walkAnim) {
-        this.player.play(walkAnim, true);
-      }
-    } else if (this.player.anims.currentAnim?.key !== idleAnim) {
-      this.player.play(idleAnim, true);
-    }
-
-    if (!this.isJumping) {
-      this.clampPlayerToBounds();
-    }
-    this.player.setDepth(this.player.y + this.player.displayHeight * (1 - this.player.originY));
-    this.updatePlayerLabel();
-
-    if (this.client && this.playerId && this.time.now - this.lastNetworkSend >= this.networkSendInterval) {
-      const sent = this.client.send(MESSAGE_TYPES.PLAYER_MOVE, {
-        x: this.player.x,
-        y: this.player.y,
-        facing: this.facing
-      });
-      if (sent) {
-        this.lastNetworkSend = this.time.now;
-      }
-    }
+    this.updateCamera(meRow, delta);
+    this.drawFront(now);
+    this.drawHud(meRow, now);
   }
 
-  updatePlayerLabel() {
-    if (!this.playerLabel) {
+  updateCamera(meRow, delta) {
+    const cam = this.cameras.main;
+    let tx;
+    if (this.me && this.pred) tx = this.pred.x - STAGE.VIEW_W / 2;
+    else tx = frontX(this.lineShown) - STAGE.VIEW_W / 2 + Math.sin(this.time.now / 4000) * 160;
+    const k = 1 - Math.pow(1 - FEEL.CAMERA_LERP, delta / 16.7);
+    cam.scrollX = Phaser.Math.Clamp(lerp(cam.scrollX, tx, this.me ? k : k * 0.3), 0, STAGE.WIDTH - STAGE.VIEW_W);
+    this.far.tilePositionX = (cam.scrollX * 0.2) / PIXEL;
+    this.mid.tilePositionX = (cam.scrollX * 0.45) / PIXEL;
+    void meRow;
+  }
+
+  drawFront(now) {
+    this.lineShown = lerp(this.lineShown, this.line, 0.1);
+    const fx = frontX(this.lineShown);
+    const g = this.frontGfx;
+    g.clear();
+    // dithered light column: teal face on the left, orange on the right
+    for (let y = STAGE.FLOOR_TOP - 12; y < STAGE.VIEW_H; y += 6) {
+      const off = (y / 6) % 2 ? 3 : 0;
+      g.fillStyle(0x2ec4c6, 0.22).fillRect(fx - 24 + off, y, 21, 3);
+      g.fillStyle(0xf0842c, 0.22).fillRect(fx + 3 + off, y, 21, 3);
+    }
+    g.fillStyle(0xfff6dc, 0.5).fillRect(fx - 1, STAGE.FLOOR_TOP - 12, 3, STAGE.VIEW_H);
+    // chevrons pointing the way it last moved
+    if (this.lastPush) {
+      const col = this.lastPush > 0 ? 0x2ec4c6 : 0xf0842c;
+      const phase = (now / 120) % 3;
+      for (let i = 0; i < 3; i += 1) {
+        const cx = fx + this.lastPush * (30 + ((i * 14 + phase * 5) % 42));
+        g.fillStyle(col, 0.8).fillTriangle(cx, STAGE.FLOOR_BOTTOM + 4, cx - this.lastPush * 9, STAGE.FLOOR_BOTTOM - 2, cx - this.lastPush * 9, STAGE.FLOOR_BOTTOM + 10);
+      }
+    }
+    this.flag.setX(fx);
+  }
+
+  drawHud(meRow, now) {
+    const W = STAGE.VIEW_W;
+    const g = this.meter;
+    g.clear();
+    const x0 = 192;
+    const w = 576;
+    const y = 24;
+    const h = 18;
+    const ln = this.lineShown;
+    const split = x0 + (w * ln) / 100;
+    g.fillStyle(0x14101c, 0.85).fillRect(x0 - 4, y - 4, w + 8, h + 8);
+    g.fillStyle(0x2ec4c6, 1).fillRect(x0, y, split - x0, h);
+    g.fillStyle(0xf0842c, 1).fillRect(split, y, x0 + w - split, h);
+    g.fillStyle(0x156e7a, 1).fillRect(x0, y + h - 4, split - x0, 4);
+    g.fillStyle(0x9c4a12, 1).fillRect(split, y + h - 4, x0 + w - split, 4);
+    for (const q of [25, 50, 75]) g.fillStyle(0x14101c, 0.6).fillRect(x0 + (w * q) / 100 - 1, y, 2, h);
+    const danger = ln > 85 || ln < 15;
+    if (danger && Math.floor(now / 200) % 2) g.lineStyle(2, 0xff4d5a, 1).strokeRect(x0 - 3, y - 3, w + 6, h + 6);
+    else g.lineStyle(2, 0xf4e9c9, 1).strokeRect(x0 - 3, y - 3, w + 6, h + 6);
+    const jit = this.time.now - (this.lastHitAt || 0) < 100 ? 2 : 0;
+    g.fillStyle(0xffffff, 1).fillRect(split - 3 + jit, y - 6, 6, h + 12);
+    g.fillStyle(0x14101c, 1).fillRect(split - 1 + jit, y - 4, 2, h + 8);
+    const rs = this.rs;
+    this.leftTeam.setText(`${SATIRE.factions.fauci.name}  ${rs.fauciPlayers} HUMAN${rs.fauciPlayers === 1 ? '' : 'S'} + ${rs.fauciBots} BOTS`);
+    this.rightTeam.setText(`${rs.roganPlayers} HUMAN${rs.roganPlayers === 1 ? '' : 'S'} + ${rs.roganBots} BOTS  ${SATIRE.factions.rogan.name}`);
+    this.scoreText.setText(`ROUNDS  ${this.score.fauci ?? 0} - ${this.score.rogan ?? 0}`);
+    // feed fade
+    this.feedTexts.forEach((t, i) => { const f = this.feed[i]; t.setAlpha(f ? Math.max(0, 1 - (now - f.t) / 6000) : 0); });
+    // minimap strip
+    const m = this.minimap;
+    m.clear();
+    const mx0 = 330;
+    const mw = 300;
+    const my = 530;
+    m.fillStyle(0x14101c, 0.75).fillRect(mx0 - 4, my - 6, mw + 8, 12);
+    const cam = this.cameras.main;
+    m.lineStyle(1, 0xf4e9c9, 0.8).strokeRect(mx0 + (cam.scrollX / STAGE.WIDTH) * mw, my - 6, (STAGE.VIEW_W / STAGE.WIDTH) * mw, 12);
+    for (const v of this.fighters.values()) {
+      if (!v.sprite.visible) continue;
+      const mine = this.me && v.id === this.me.id;
+      m.fillStyle(mine ? 0xffffff : FAC[v.r.faction].hex, 1).fillRect(mx0 + (v.x / STAGE.WIDTH) * mw - 1, my - (mine ? 4 : 2), mine ? 3 : 2, mine ? 8 : 4);
+    }
+    m.fillStyle(0xffd23f, 1).fillRect(mx0 + (frontX(ln) / STAGE.WIDTH) * mw - 1, my - 7, 2, 14);
+    // title live line
+    if (!this.me) {
+      const humans = rs.fauciPlayers + rs.roganPlayers;
+      const live = this.mode === 'online' ? 'LIVE' : this.mode === 'offline' ? 'OFFLINE' : '...';
+      this.titleLive.setText(`${live}: ${humans} HUMAN${humans === 1 ? '' : 'S'} · ${rs.fauciBots + rs.roganBots} BOTS FIGHTING · THE LINE IS AT ${Math.round(ln)}`);
+      this.title.setVisible(true);
+      this.card.setVisible(false);
+      this.respawnText.setText('');
       return;
     }
-
-    const offset = 6;
-    this.playerLabel.setPosition(
-      this.player.x,
-      this.player.y - this.player.displayHeight - offset
-    );
-    this.playerLabel.setDepth(this.player.depth + 1);
+    // player card
+    const hp = meRow ? meRow.hp : 0;
+    const cg = this.cardHp;
+    cg.clear();
+    for (let i = 0; i < 10; i += 1) {
+      const on = hp > i * 10;
+      cg.fillStyle(on ? (hp > 35 ? FAC[this.me.faction].hex : 0xff4d5a) : 0x3a3a44, 1).fillRect(92 + i * 20, 480, 17, 12);
+    }
+    const sb = this.cardSpecialBar;
+    sb.clear();
+    const f = this.local ? this.local.fighters.get(this.me.id) : null;
+    // special readiness: estimated from the last time we saw our own special start (server owns the real cooldown)
+    if (meRow && meRow.atk === AK.SPECIAL && meRow.state === ST.WINDUP) this.specialAt = now;
+    const ready = Math.min(1, (now - (this.specialAt || -1e9)) / ATTACKS.special.cooldown);
+    void f;
+    sb.fillStyle(0x3a3a44, 1).fillRect(92, 516, 200, 6);
+    sb.fillStyle(ready >= 1 ? 0xffd23f : 0x8a909c, 1).fillRect(92, 516, 200 * ready, 6);
+    this.cardSpecial.setColor(ready >= 1 && Math.floor(now / 300) % 2 ? '#ffd23f' : '#fff6dc').setText(`${SATIRE.players[this.me.faction].special}${this.isTouch ? '' : '  [K]'}`);
+    this.respawnText.setText(!meRow || meRow.state === ST.DEAD || meRow.state === ST.KO ? `${SATIRE.hud.ko}. RESPAWNING...` : '');
+    void W;
   }
 }

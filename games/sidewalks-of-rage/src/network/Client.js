@@ -1,120 +1,58 @@
-import { MESSAGE_TYPES } from './protocol.js';
+// Thin WebSocket client. Intent goes out (PLAYER_JOIN / INPUT / ACTION); the server's
+// authoritative state comes back (SNAPSHOT / ROSTER / HIT / KO / ROUND_*). See specs/006.
+import { MESSAGE_TYPES, encode } from './protocol.js';
 
 export default class Client {
-  constructor({ url, onOpen, onClose, onError, onMessage } = {}) {
+  constructor({ url, onOpen, onClose } = {}) {
     this.url = url || Client.defaultUrl();
     this.onOpen = onOpen || null;
     this.onClose = onClose || null;
-    this.onError = onError || null;
-    this.onMessage = onMessage || null;
     this.socket = null;
     this.handlers = new Map();
   }
 
   static defaultUrl() {
-    // 1) Build-time override (production / cross-host), inlined by Vite. Must be wss:// for an
-    //    https page (mixed-content). See specs/005-server-hosting.
-    const fromEnv = typeof import.meta !== 'undefined' && import.meta.env
-      ? import.meta.env.VITE_WS_URL
-      : undefined;
-    if (fromEnv && String(fromEnv).trim()) {
-      return String(fromEnv).trim();
-    }
-    // 2) Dev / same-host fallback: pick ws|wss from the page protocol (mixed-content-safe).
+    // 1) Build-time override (production), inlined by Vite. MUST be wss:// for the https page.
+    const fromEnv = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_WS_URL : undefined;
+    if (fromEnv && String(fromEnv).trim()) return String(fromEnv).trim();
+    // 2) ?ws=... query override (testing a local/alternate server from the live page)
     if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('ws');
+      if (q) return q;
       const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
       return `${protocol}://${window.location.hostname}:8080`;
     }
-    // 3) Node (test scripts) fallback.
     return 'ws://localhost:8080';
   }
 
+  get open() { return Boolean(this.socket && this.socket.readyState === WebSocket.OPEN); }
+
   connect() {
-    if (this.socket && (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)) {
-      return;
-    }
-
-    this.socket = new WebSocket(this.url);
-
-    this.socket.addEventListener('open', (event) => {
-      if (this.onOpen) {
-        this.onOpen(event);
-      }
-    });
-
-    this.socket.addEventListener('close', (event) => {
-      if (this.onClose) {
-        this.onClose(event);
-      }
-    });
-
-    this.socket.addEventListener('error', (event) => {
-      if (this.onError) {
-        this.onError(event);
-      }
-    });
-
-    this.socket.addEventListener('message', (event) => {
-      let parsed = null;
-      try {
-        parsed = JSON.parse(event.data);
-      } catch (error) {
-        if (this.onMessage) {
-          this.onMessage(event.data);
-        }
-        return;
-      }
-
-      if (parsed && parsed.type) {
-        const handler = this.handlers.get(parsed.type);
-        if (handler) {
-          handler(parsed);
-        }
-      }
-
-      if (this.onMessage) {
-        this.onMessage(parsed);
-      }
+    if (this.socket && this.socket.readyState <= WebSocket.OPEN) return;
+    const s = new WebSocket(this.url);
+    this.socket = s;
+    s.addEventListener('open', () => this.onOpen && this.onOpen());
+    s.addEventListener('close', () => this.onClose && this.onClose());
+    s.addEventListener('message', (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { return; }
+      const h = msg && this.handlers.get(msg.type);
+      if (h) h(msg.payload || {});
     });
   }
 
-  disconnect(code, reason) {
-    if (this.socket) {
-      this.socket.close(code, reason);
-    }
-  }
+  disconnect() { if (this.socket) this.socket.close(); }
 
   send(type, payload = {}) {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      return false;
-    }
-
-    this.socket.send(JSON.stringify({ type, payload }));
+    if (!this.open) return false;
+    this.socket.send(encode(type, payload));
     return true;
   }
 
-  on(type, handler) {
-    this.handlers.set(type, handler);
-    return () => this.handlers.delete(type);
-  }
+  on(type, handler) { this.handlers.set(type, handler); }
 
-  sendJoin(payload = {}) {
-    return this.send(MESSAGE_TYPES.PLAYER_JOIN, payload);
-  }
-
-  sendMove(payload = {}) {
-    return this.send(MESSAGE_TYPES.PLAYER_MOVE, payload);
-  }
-
-  sendAttack(payload = {}) {
-    return this.send(MESSAGE_TYPES.PLAYER_ATTACK, payload);
-  }
-
-  sendKill(payload = {}) {
-    return this.send(MESSAGE_TYPES.PLAYER_KILL, payload);
-  }
-
-  sendLeave(payload = {}) {
-    return this.send(MESSAGE_TYPES.PLAYER_LEAVE, payload);
-  }
+  join(name) { return this.send(MESSAGE_TYPES.PLAYER_JOIN, { name }); }
+  leave() { return this.send(MESSAGE_TYPES.PLAYER_LEAVE, {}); }
+  input(mx, my) { return this.send(MESSAGE_TYPES.INPUT, { mx, my }); }
+  action(a) { return this.send(MESSAGE_TYPES.ACTION, { a }); }
 }

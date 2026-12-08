@@ -1,80 +1,84 @@
 # Sidewalks of Rage
 
-A real-time, browser-based, multiplayer 2.5D beat-'em-up brawler with a satirical
-"science vs. skeptic" theme (the `fauci` faction vs. the `rogan` faction). Players share an
-arena, fight waves of themed enemies, and collectively push a shared **battle line** toward a
-round win for their faction. Part of the [grahampaasch.com](https://www.grahampaasch.com)
-personal website, served under `/sidewalks-of-rage/`.
+A live, browser-based **PvP pixel brawler** that roasts the science-vs-skeptic culture war. Team FAUCI
+(DOC FAUXCI and his fact-checkers, 6-ft enforcers, Reviewer 2 and Dashboard Guy) fights Team ROGAN
+(JOE BROGAN and his Substack docs, Carnivore Carl, the Cold Plunger and Promo Code Bro) on one long
+dusk street. Every landed hit shoves the shared **battle line** ("THE DISCOURSE"), and KOs shove it harder.
+When it reaches either end, that side wins the round and the line resets. **The war never stops.** The server
+runs bots on both sides 24/7, and humans who join take a bot's slot. You're drafted to whichever side has
+fewer humans. Served at [grahampaasch.com/sidewalks-of-rage](https://www.grahampaasch.com/sidewalks-of-rage).
 
 ## Tech Stack
 
-- **[Phaser 3](https://phaser.io/)** — browser game engine (arcade physics, 800×600 `FIT` canvas)
-- **[ws](https://github.com/websockets/ws)** — Node WebSocket server (authoritative shared state)
-- **[Vite](https://vitejs.dev/)** — dev server + production bundler
-- ES modules throughout; Node 18+ for the server (`crypto.randomUUID`)
+- **[Phaser 3](https://phaser.io/)**: renderer (960×540 `FIT`, `pixelArt`, art drawn at 3x)
+- **[ws](https://github.com/websockets/ws)**: Node WebSocket server running the authoritative simulation
+- **[Vite](https://vitejs.dev/)**: dev server + production bundler
+- All art is **procedural pixel art drawn in code** (`src/art/`). No image files. Sound is synthesized WebAudio.
 
 ## Quick Start
 
 ```bash
 npm install
-
-# Terminal 1 — authoritative WebSocket server (default port 8080, override with PORT)
-npm run server
-
-# Terminal 2 — Vite dev client
-npm run dev
+npm run server   # authoritative WS server on :8080 (PORT overridable); the bot war starts immediately
+npm run dev      # Vite client
 ```
 
-Open the printed local URL. Multiplayer works across multiple browser tabs/devices pointed at
-the same server. For a production-style preview: `npm run build` then `npm run preview`.
+If the client can't reach a server, it runs the same simulation locally (offline vs bots).
+`?ws=ws://host:port` on the page URL points the client at any server.
+
+## Controls
+
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move (2.5D) | WASD / arrows | analog D-pad |
+| Attack (3-hit combo) | Space / J / Z | HIT |
+| Special (character move, 2.4 s cooldown) | K / X | SPECIAL |
+| Jump (attack in the air = jump kick) | Shift / L / C | JUMP |
+| Join | Enter / Space / click | tap |
+| Mute | M | n/a |
 
 ## npm Scripts
 
 | Script | What it does |
 |--------|--------------|
-| `npm run dev` | Vite dev server (client) |
-| `npm run server` | Node WebSocket game server (`PORT` overridable) |
+| `npm run server` | WS game server (`PORT`, `STATE_FILE`; `SOR_TEAM_SIZE` test knob) |
 | `npm run build` | Production build → `../../public/sidewalks-of-rage/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run check:protocol` | Guard: protocol message catalog has a single source of truth |
-| `npm run smoke` | Headless 2-client multiplayer end-to-end test |
-| `npm run test:persistence` | Headless test: server state survives a restart |
-| `npm run test:kill-limit` | Headless test: PLAYER_KILL flood cap engages |
-| `npm run check` | Runs protocol guard + build + smoke + both tests (pre-merge gate) |
-
-## Controls
-
-- **Keyboard:** WASD / arrows to move, **Space** to attack, **Shift** to jump.
-- **Touch:** on-screen virtual D-pad + jump/attack buttons (shown only on touch devices).
-
-Both input paths feed a single unified input state — every action works on both.
+| `npm run check:protocol` | Guard: one canonical protocol catalog, no inline wire-type strings |
+| `npm run smoke` | 2 clients join and see each other + bots (`SMOKE_URL=wss://…` runs it against live) |
+| `npm run test:pvp` | 2 humans on opposite factions; a human hit lands and moves the line; bots alone keep it moving |
+| `npm run test:persistence` | Score + line survive a restart; a corrupt state file still boots |
+| `npm run test:stats` | `/health` + `/stats` |
+| `npm run check` | All of the above + build (pre-merge gate) |
 
 ## Project Structure
 
 ```
 src/
-├── main.js                 # Phaser config + scene registration
-├── scenes/                 # TitleScene, GameScene
-├── entities/Enemy.js       # enemy archetypes + AI
-├── background/             # static city skyline
-├── network/                # protocol.js (canonical), Client.js
-├── ui/VirtualDPad.js       # touch controls
-└── utils/CombatSystem.js   # COMBAT constants, hit detection, combos
-server/index.js             # authoritative WebSocket server (+ file-based state.json)
-scripts/                    # headless guards/tests (protocol, smoke, persistence, kill-limit)
-specs/                      # Spec Kit (SDD) feature specs
+├── main.js                # Phaser config
+├── scenes/GameScene.js    # title-over-live-war, rendering, interpolation, hit feel, HUD
+├── shared/                # sim.js (the whole battle), tuning.js (all tunables), roster.js
+├── art/                   # pixel.js toolkit, characters.js (posed fighters), stage.js (street)
+├── content/satire.js      # every joke, name, billboard and quip
+├── network/               # protocol.js (canonical), Client.js
+└── ui/                    # Input.js (keyboard + touch), sfx.js
+server/index.js            # runs sim.js at 20 Hz, broadcasts snapshots, /stats + /health
+scripts/                   # headless tests
+specs/                     # Spec Kit specs (v2 = specs/006-v2-pvp-art-satire)
 ```
 
 ## Network Protocol
 
-The client↔server message catalog (`MESSAGE_TYPES`) is defined **once** in
-[`src/network/protocol.js`](src/network/protocol.js) and imported by the server — a single
-source of truth enforced by `npm run check:protocol`. The full contract (directions, payloads,
-authority rules) lives in
-[`specs/001-core-game-baseline/contracts/network-protocol.md`](specs/001-core-game-baseline/contracts/network-protocol.md).
+`MESSAGE_TYPES` is defined **once** in [`src/network/protocol.js`](src/network/protocol.js). The contract is
+[`specs/006-v2-pvp-art-satire/contract.md`](specs/006-v2-pvp-art-satire/contract.md). Clients send only intent
+(`INPUT`, `ACTION`, `PLAYER_JOIN`). The server decides every hit, KO, line push and round.
 
-The server is authoritative over roster, faction assignment, archetype, round state, the
-battle-line position, and the global score. Clients send only intent (join/move/attack/kill).
+## Hosting
+
+- Client: static build in `public/sidewalks-of-rage/`, shipped by the site's Vercel deploy on push to `main`.
+- Server: the owner's always-on box (5.2), systemd unit `sidewalks-of-rage.service` (port 8095), nginx + Let's Encrypt
+  at `wss://sor.grahampaasch.com`. Update it with: rsync `server/`, `src/network/`, `src/shared/` to
+  `5.2:~/sidewalks-of-rage-server/`, then `sudo systemctl restart sidewalks-of-rage`. `fly.toml`/`Dockerfile` remain
+  a ready alternative (spec 005) but were never deployed.
 
 ## Spec-Driven Development (GitHub Spec Kit)
 

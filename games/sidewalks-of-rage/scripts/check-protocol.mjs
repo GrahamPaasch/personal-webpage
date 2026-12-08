@@ -22,16 +22,17 @@ const REQUIRED_TYPES = [
   'PLAYER_JOIN',
   'PLAYER_ID',
   'FACTION_ASSIGNED',
-  'GAME_STATE',
-  'PLAYER_JOINED',
-  'PLAYER_LEFT',
-  'PLAYER_MOVE',
-  'PLAYER_ATTACK',
-  'PLAYER_KILL',
+  'PLAYER_LEAVE',
+  'INPUT',
+  'ACTION',
+  'SNAPSHOT',
+  'ROSTER',
+  'HIT',
+  'KO',
   'ROUND_STATE',
   'ROUND_END',
   'GLOBAL_SCORE',
-  'PLAYER_LEAVE',
+  'ERROR',
 ];
 
 const errors = [];
@@ -52,6 +53,15 @@ if (/(?:const|let|var)\s+MESSAGE_TYPES\s*=/.test(serverSrc)) {
 }
 if (!/import\s*\{[^}]*\bMESSAGE_TYPES\b[^}]*\}\s*from\s*['"][^'"]*protocol\.js['"]/.test(serverSrc)) {
   errors.push('server/index.js does not import MESSAGE_TYPES from the canonical protocol module.');
+}
+
+// 3. No inline wire-type string literals in the server or the client network layer.
+for (const file of ['server/index.js', 'src/network/Client.js', 'src/scenes/GameScene.js']) {
+  let src = '';
+  try { src = readFileSync(resolve(root, file), 'utf8'); } catch { continue; }
+  for (const type of REQUIRED_TYPES) {
+    if (new RegExp(`type:\\s*['"]${type}['"]`).test(src)) errors.push(`${file} uses an inline '${type}' literal; use MESSAGE_TYPES.${type}`);
+  }
 }
 
 if (errors.length > 0) {

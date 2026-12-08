@@ -4,7 +4,9 @@
 
 **Created**: 2026-06-23
 
-**Status**: Config + client wiring shipped; the actual `fly deploy` is a manual step you run (it
+**Status**: SUPERSEDED for the live host by spec 006 (2026-12-07): the Fly app was never deployed, so the
+server now runs on the owner's always-on box at `wss://sor.grahampaasch.com`. Fly config kept as an option.
+Original status: Config + client wiring shipped; the actual `fly deploy` is a manual step you run (it
 needs your Fly account). Runbook in [plan.md](./plan.md).
 
 **Input**: Vercel serves only the static client; it cannot run the persistent WebSocket server. To
