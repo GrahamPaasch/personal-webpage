@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Effects harness: Sidewalks of Rage</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #14101c; overflow: hidden; }
+      #game-container { position: fixed; inset: 0; }
+      #game-container canvas { display: block; image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Effects harness (no game, no server): src/fx/Fx.js driven by scripted loops on real fighter sheets over the
+      street. Open through vite:  npx vite  then  /sidewalks-of-rage/dev/fx.html?demo=hits
+      Query params:
+        demo=hits|numbers|statuses|zones|events|specials|d11|stress|one|atlas   which loop             default hits
+        at=<ms>        freeze the demo clock at this time (deterministic stills)      default: runs live
+        speed=<k>      clock speed (0.25 = slow motion)                               default 1
+        mine=1|0|mix   hits involve the local player / bystanders / alternate         default 1
+        labels=0       hide the dev labels and the stats line
+        bg=street|flat|dark  backdrop; x=<px> camera scroll on the street             default street, 1560
+        w=, h=         canvas size (contact sheets)                                   default 960 x 540
+        spr=0          do not hand Fx the fighter sprites (fallback glows / afterimages)
+        hud=0          hide the stand-in HP bars
+        status=a,b     demo=statuses: only these (names from roster.js STATUSES, plus stun, ice)
+        zone=<kind>    demo=zones: one zone at full size
+        ev=a,b         demo=events: only these event kinds
+        type=a,b       demo=specials: only these heroes
+        n=<count>      demo=stress fighters                                           default 30
+        demo=one pins one effect: fx=hit&flags=HEAVY,COUNTER&dmg=14 | fx=status&status=hedged |
+                     fx=event&kind=dispel | fx=special&type=fauci
+      Console / headless: window.__fx.seek(ms) rebuilds the demo at exactly that time; __fx.stats(); __fx.play().
+      Keys: SPACE pause / play, RIGHT step one frame.
+    -->
+    <div id="game-container"></div>
+    <script type="module" src="./fx.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stage preview: Sidewalks of Rage</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #14101c; overflow: hidden; }
+      #game-container { position: fixed; inset: 0; }
+      #game-container canvas { display: block; image-rendering: pixelated; }
+      #info { position: fixed; left: 8px; top: 6px; font: 11px/1.35 monospace; color: #a8f0ea; white-space: pre;
+        text-shadow: 0 1px 0 #000, 1px 0 0 #000; pointer-events: none; }
+      body.clean #info { display: none; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Stage-only preview (no game, no server). Open through vite:  npx vite  then
+        /sidewalks-of-rage/dev/stage.html?x=1440&t=0&curve=50&q=high
+      Query params:
+        x=<px>        camera scrollX in world px (0..2880)            default 1440
+        t=<seconds>   wait this long before window.__stageReady      default 0
+        curve=<0..100> round state passed to the stage (50 = neutral) default 50
+        wagon=<px>    state.wagonX in world px                        default mid-street
+        q=low|high    stage quality                                   default high
+        dummies=1     fighter-sized test figures in the walkable band
+        zones=1       draw the walkable band, HUD line and layout slots
+        hud=1         mock the HUD occluders (top bar + player card)
+        pan=<px/s>    auto-scroll back and forth to judge the parallax
+        clean=1       hide the info text (screenshots)
+        only=sky,far  mount only these layers (sky far mid rear near ground fore)
+      Keys: left/right pan, up/down curve, Q quality, D dummies, Z zones.
+    -->
+    <div id="game-container"></div>
+    <div id="info"></div>
+    <script type="module" src="./stage.js"></script>
+  </body>
+</html>

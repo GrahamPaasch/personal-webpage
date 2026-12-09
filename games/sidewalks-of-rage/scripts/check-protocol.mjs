@@ -19,9 +19,12 @@ const root = resolve(here, '..');
 
 // The canonical catalog every component must agree on.
 const REQUIRED_TYPES = [
+  'HELLO',
+  'WELCOME',
   'PLAYER_JOIN',
   'PLAYER_ID',
   'FACTION_ASSIGNED',
+  'PICK',
   'PLAYER_LEAVE',
   'INPUT',
   'ACTION',
@@ -29,6 +32,7 @@ const REQUIRED_TYPES = [
   'ROSTER',
   'HIT',
   'KO',
+  'EVENT',
   'ROUND_STATE',
   'ROUND_END',
   'GLOBAL_SCORE',

@@ -1,7 +1,7 @@
 {
   "name": "sidewalks-of-rage",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,8 +12,12 @@
     "smoke": "node scripts/smoke-multiplayer.mjs",
     "test:persistence": "node scripts/test-persistence.mjs",
     "test:stats": "node scripts/test-stats.mjs",
-    "check": "npm run check:protocol && npm run build && npm run smoke && npm run test:pvp && npm run test:persistence && npm run test:stats",
-    "test:pvp": "node scripts/test-pvp.mjs"
+    "check": "npm run check:protocol && npm run test:frames && npm run test:sim && npm run build && npm run smoke && npm run test:pvp && npm run test:persistence && npm run test:stats",
+    "test:pvp": "node scripts/test-pvp.mjs",
+    "test:frames": "node scripts/test-frames.mjs",
+    "test:sim": "node scripts/test-sim.mjs",
+    "test:balance": "node scripts/balance-sim.mjs --rounds 1200 --seeds 8 --duels 60 --skill 200 --check",
+    "balance": "node scripts/balance-sim.mjs"
   },
   "dependencies": {
     "phaser": "^3.80.1",

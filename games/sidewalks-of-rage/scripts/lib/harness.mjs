@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { WebSocket } from 'ws';
-import { MESSAGE_TYPES } from '../../src/network/protocol.js';
+import { MESSAGE_TYPES, PROTOCOL_VERSION } from '../../src/network/protocol.js';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const tmpState = (name) => resolve(tmpdir(), `sor-${name}-${process.pid}.json`);
-export { MESSAGE_TYPES };
+export { MESSAGE_TYPES, PROTOCOL_VERSION };
 
 export function startServer({ port, stateFile, env = {} }) {
   const p = spawn(process.execPath, ['server/index.js'], {
@@ -24,7 +24,8 @@ export function stopServer(p) {
   return new Promise((res) => { if (p.exitCode !== null) return res(); p.once('exit', res); p.kill('SIGTERM'); });
 }
 
-export async function connect(url, tries = 30) {
+// Connect and say HELLO (pass hello: false to behave like an old build that never does).
+export async function connect(url, { tries = 30, hello = true, version = PROTOCOL_VERSION } = {}) {
   for (let i = 0; i < tries; i += 1) {
     try {
       return await new Promise((res, rej) => {
@@ -36,7 +37,7 @@ export async function connect(url, tries = 30) {
           if (m.type !== MESSAGE_TYPES.SNAPSHOT) ws.received.push(m);
           ws.latest[m.type] = m.payload;
         });
-        ws.once('open', () => res(ws));
+        ws.once('open', () => { if (hello) ws.send(JSON.stringify({ type: MESSAGE_TYPES.HELLO, payload: { v: version } })); res(ws); });
         ws.once('error', rej);
       });
     } catch { await sleep(200); }
@@ -51,5 +52,6 @@ export async function waitFor(fn, ms = 5000, step = 50) {
   while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(step); }
   return null;
 }
-// Fighter row from the latest snapshot: [id, x, y, z, facing, state, atk, stateT, hpPct, invuln]
+// Fighter row from the latest snapshot (see sim.packFighter):
+// [id, x, y, z, facing, state, atk, stateT, hpPct, flags, meter, guardPct, statusMask, aux, stacks]
 export const row = (ws, id) => (ws.latest.SNAPSHOT?.f || []).find((r) => r[0] === id);

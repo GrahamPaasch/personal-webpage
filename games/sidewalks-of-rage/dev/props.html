@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Props preview: Sidewalks of Rage</title>
+    <style>
+      html, body { margin: 0; background: #14101c; }
+      canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Errand props, the bandwagon and the goal arches (src/art/props.js), no game and no server.
+      Open through vite:  npx vite  then  /sidewalks-of-rage/dev/props.html
+      Query params:
+        zoom=<n>        screen px per art px                              default 3
+        only=<list>     comma list of bands: fauci,rogan,wagon,goal       default all
+                        or one object for a close-up: fauci0..3, rogan0..3, wagon, goal
+        bg=day|dusk     sidewalk #b0a493 over asphalt #3a3a44, or the stage's dusk tones   default day
+        frame=<col>     freeze the wagon on one sheet column (close-up and wagon band)
+        rider=0         hide the test rider on the bench
+        sheet=1         show the raw wagon sheet instead of the animated band
+        labels=0        hide the captions
+        raw=1           show the rogan wagon row as stored (unflipped) instead of mirrored like GameScene
+        rf=, rr=        rider keys for the fauci / rogan wagon rows (runners)   default f_checker, r_carnivore
+        final=1         contact sheet: every wagon frame, the three rows ridden in the street, both arches
+    -->
+    <canvas id="view"></canvas>
+    <script type="module" src="./props.js"></script>
+  </body>
+</html>

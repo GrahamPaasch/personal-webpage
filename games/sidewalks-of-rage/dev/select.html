@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sidewalks of Rage: character select dev page</title>
+    <!--
+      Test page for src/ui/Select.js (not part of the production build: vite only bundles index.html).
+      URL params:
+        faction=fauci|rogan   mode=join|respawn   ms=12000 (countdown)   sel=<type key> (current pick)
+        hi=<type key>         highlight this fighter after opening (as if the player browsed to it)
+        hold=1                freeze the countdown (for screenshots)      touch=1  touch layout + mock touch controls
+        hud=1                 rough stand-ins for the HUD chart and player card
+        stage=real            the real street (src/art/stage) instead of the mock backdrop
+        shared=1              register the fight sprites as GameScene does ('ch_<type>') so Select reuses them
+        fill=0                keep empty titles / blurbs empty (by default the page fills them with sample copy)
+        camx=1440             camera scroll (checks that the overlay ignores it)
+      Keys: arrows / WASD browse, Enter / Space / J / Z confirm, Tab or P reopen, F swap team, M swap mode,
+            H freeze the clock, C close.   window.__dev has the select, the call log and a few helpers.
+      The touch-control markup below is a copy of index.html's, so overlaps show up in screenshots.
+    -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #14101c; overflow: hidden; touch-action: none; }
+      #game-container { position: fixed; inset: 0; }
+      #game-container canvas { display: block; image-rendering: pixelated; }
+      .touch { display: none; position: fixed; z-index: 10; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; pointer-events: none; }
+      body.touch-enabled .touch { display: block; }
+      #dpad { left: 14px; bottom: 14px; width: clamp(110px, 24vmin, 180px); height: clamp(110px, 24vmin, 180px); border-radius: 50%;
+        background: rgba(20, 16, 28, 0.5); border: 3px solid rgba(244, 233, 201, 0.75); }
+      #dpad-knob { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; background: rgba(255, 210, 63, 0.8);
+        border: 3px solid #14101c; pointer-events: none; }
+      #buttons { right: 10px; bottom: 10px; width: clamp(190px, 44vmin, 300px); height: clamp(150px, 34vmin, 230px); }
+      .btn { position: absolute; border-radius: 50%; border: 3px solid #14101c; color: #14101c; font: 700 11px/1 'Courier New', monospace;
+        display: flex; align-items: center; justify-content: center; letter-spacing: 1px; box-shadow: 3px 3px 0 #14101c; opacity: 0.92; }
+      #btn-attack { right: 0; bottom: 0; width: 38%; height: 50%; background: #ffd23f; font-size: 14px; }
+      #btn-special { right: 40%; bottom: 0; width: 28%; height: 37%; background: #ff4d5a; color: #fff6dc; }
+      #btn-block { right: 70%; bottom: 8%; width: 28%; height: 37%; background: #8fb4ff; }
+      #btn-dodge { right: 34%; bottom: 44%; width: 27%; height: 36%; background: #a8f0ea; }
+      #btn-jump { right: 2%; bottom: 55%; width: 27%; height: 36%; background: #f4e9c9; }
+      .chip { position: fixed; top: 6px; height: 26px; min-width: 44px; padding: 0 8px; border-radius: 6px; border: 2px solid #14101c; background: rgba(244, 233, 201, 0.85);
+        color: #14101c; font: 700 10px/22px 'Courier New', monospace; text-align: center; }
+      #btn-mute { right: 6px; }
+      #btn-picker { right: 62px; }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+    <div id="dpad" class="touch"><div id="dpad-knob"></div></div>
+    <div id="buttons" class="touch">
+      <div id="btn-attack" class="btn">HIT</div>
+      <div id="btn-special" class="btn">SPEC</div>
+      <div id="btn-block" class="btn">BLOCK</div>
+      <div id="btn-dodge" class="btn">DODGE</div>
+      <div id="btn-jump" class="btn">JUMP</div>
+    </div>
+    <div id="btn-mute" class="touch chip">MUTE</div>
+    <div id="btn-picker" class="touch chip">PICK</div>
+    <script type="module" src="./select.js"></script>
+  </body>
+</html>

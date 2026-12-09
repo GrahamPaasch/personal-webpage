@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Sidewalks of Rage</title>
-    <meta name="description" content="A live PvP pixel brawler: Team Fauci vs Team Rogan in a tug of war that never stops." />
+    <meta name="description" content="A live PvP pixel brawler: Team Fauci vs Team Rogan. Flatten the curve, run the errands or ride the bandwagon. The war never stops." />
     <!-- Vercel Web Analytics (page visits); script is served at the domain root. -->
     <script defer src="/_vercel/insights/script.js"></script>
     <style>
@@ -14,19 +14,26 @@
       #game-container canvas { display: block; image-rendering: pixelated; }
       .touch { display: none; position: fixed; z-index: 10; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
       body.touch-enabled .touch { display: block; }
-      #dpad { left: 18px; bottom: 18px; width: clamp(110px, 22vmin, 170px); height: clamp(110px, 22vmin, 170px); border-radius: 50%;
-        background: rgba(20, 16, 28, 0.55); border: 3px solid rgba(244, 233, 201, 0.75); }
+      #dpad { left: 14px; bottom: 14px; width: clamp(110px, 24vmin, 180px); height: clamp(110px, 24vmin, 180px); border-radius: 50%;
+        background: rgba(20, 16, 28, 0.5); border: 3px solid rgba(244, 233, 201, 0.75); }
       #dpad-knob { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; background: rgba(255, 210, 63, 0.8);
         border: 3px solid #14101c; pointer-events: none; }
-      #buttons { right: 18px; bottom: 18px; width: clamp(150px, 30vmin, 230px); height: clamp(130px, 26vmin, 200px); }
-      .btn { position: absolute; border-radius: 50%; border: 3px solid #14101c; color: #14101c; font: 700 12px/1 'Courier New', monospace;
-        display: flex; align-items: center; justify-content: center; letter-spacing: 1px; box-shadow: 3px 3px 0 #14101c; }
-      .btn.down { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #14101c; }
-      #btn-attack { right: 0; bottom: 0; width: 46%; height: 52%; background: #ffd23f; }
-      #btn-special { left: 0; bottom: 6%; width: 40%; height: 45%; background: #ff4d5a; color: #fff6dc; }
-      #btn-jump { right: 26%; top: 0; width: 36%; height: 40%; background: #a8f0ea; }
+      /* Right-hand cluster: HIT is the big thumb button; SPEC, BLOCK, DODGE and JUMP fan around it. */
+      #buttons { right: 10px; bottom: 10px; width: clamp(190px, 44vmin, 300px); height: clamp(150px, 34vmin, 230px); }
+      .btn { position: absolute; border-radius: 50%; border: 3px solid #14101c; color: #14101c; font: 700 11px/1 'Courier New', monospace;
+        display: flex; align-items: center; justify-content: center; letter-spacing: 1px; box-shadow: 3px 3px 0 #14101c; opacity: 0.92; }
+      .btn.down { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #14101c; filter: brightness(1.25); }
+      #btn-attack { right: 0; bottom: 0; width: 38%; height: 50%; background: #ffd23f; font-size: 14px; }
+      #btn-special { right: 40%; bottom: 0; width: 28%; height: 37%; background: #ff4d5a; color: #fff6dc; }
+      #btn-block { right: 70%; bottom: 8%; width: 28%; height: 37%; background: #8fb4ff; }
+      #btn-dodge { right: 34%; bottom: 44%; width: 27%; height: 36%; background: #a8f0ea; }
+      #btn-jump { right: 2%; bottom: 55%; width: 27%; height: 36%; background: #f4e9c9; }
+      .chip { position: fixed; top: 6px; height: 26px; min-width: 44px; padding: 0 8px; border-radius: 6px; border: 2px solid #14101c; background: rgba(244, 233, 201, 0.85);
+        color: #14101c; font: 700 10px/22px 'Courier New', monospace; text-align: center; }
+      #btn-mute { right: 6px; }
+      #btn-picker { right: 62px; }
     </style>
-    <script type="module" crossorigin src="/sidewalks-of-rage/assets/index-DUM0mBlV.js"></script>
+    <script type="module" crossorigin src="/sidewalks-of-rage/assets/index-CaR4_OzZ.js"></script>
     <link rel="modulepreload" crossorigin href="/sidewalks-of-rage/assets/phaser-0RJB29YE.js">
   </head>
   <body>
@@ -34,8 +41,12 @@
     <div id="dpad" class="touch" aria-label="Move"><div id="dpad-knob"></div></div>
     <div id="buttons" class="touch">
       <div id="btn-attack" class="btn" aria-label="Attack">HIT</div>
-      <div id="btn-special" class="btn" aria-label="Special">SPECIAL</div>
+      <div id="btn-special" class="btn" aria-label="Special">SPEC</div>
+      <div id="btn-block" class="btn" aria-label="Block (hold)">BLOCK</div>
+      <div id="btn-dodge" class="btn" aria-label="Dodge">DODGE</div>
       <div id="btn-jump" class="btn" aria-label="Jump">JUMP</div>
     </div>
+    <div id="btn-mute" class="touch chip" aria-label="Mute">MUTE</div>
+    <div id="btn-picker" class="touch chip" aria-label="Pick fighter">PICK</div>
   </body>
 </html>
