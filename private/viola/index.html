@@ -154,13 +154,27 @@ const LESSONS=[
   rep:{title:"Bach / Stoelzel: Bist du bei mir, BWV 508 (still)",why:"Optional, after the lesson: the repertoire piece from Day 6 carries over (repeat until solid). E flat, 1st position, slow and singing (q = 60), every bar numbered: a good place to try today's connected vibrato.",
    pdf:V+"/f/tuttle-rep-bist-du-bei-mir.pdf",
    tracks:[["With viola guide","q = 60",V+"/tuttle-rep-bist-du-bei-mir-100",1],["You alone","q = 60",V+"/tuttle-rep-bist-du-bei-mir-noguide"],["90%","q = 54",V+"/tuttle-rep-bist-du-bei-mir-90"],["75%","q = 45",V+"/tuttle-rep-bist-du-bei-mir-75"],["60%","q = 36",V+"/tuttle-rep-bist-du-bei-mir-60"]]}},
+ {n:9,title:"Chapter 10: The bow arm",mins:30,video:V+"/tuttle-day9",pdf:V+"/f/tuttle-day9.pdf",spin9:true,
+  what:"Same level as Day 8 (no verdict yet, so no ratchet), and it moves along: a new key, a new chapter, the next two Wohlfahrt etudes with the second as the stretch, and a new song. Chapter 10's bow-arm cues (Irvine, Kashkashian, LaCourse, Ramsey, Ritscher, Rodland) pop up on screen while you play.",
+  parts:[["Spinning sound, D + G double stop","~6 min, inside the video","Saturday's slot in the rotation, the middle two strings at once with a two-string drone: a down-bow and an up-bow at 36, 51 and 66 s, click at 40"],
+         ["Scales, viola on the viola","~4.5 min","a new key: Polo's E major, two octaves in <b>low 2nd position</b> (Day 7's F major hand slid down a half step, same fingers), finger pattern first, q = 66 with four bowings; E melodic minor in the same hand; E and E minor arpeggios (the elbow leads each crossing); Day 8's A major as a review at q = 72. E major is the key of today's Fugue 9"],
+         ["Chapter 10, the bow arm","~2.5 min","open strings with a baby grip (a fist round the frog), then the real hold built finger by finger; whole bows with the re-pull and the elbow leading the up-bow; four colours from speed, weight and contact point; upper half vs lower half; crossings in slurred eighths, the elbow setting each level"],
+         ["Vibrato with the bow","~2 min","long whole bows with vibrato and the re-pull, then connected vibrato through the E scale in quarters, 2 per bow at 4 pulses, 4 per bow at 6"],
+         ["Double stops, 3rd position","~3.5 min","Day 8's kinds in today's key, E major: 6ths and 3rds as chains, perfect 5ths with one finger across two strings, shifting octaves 2nd-3rd-4th"],
+         ["Etudes: Wohlfahrt Op. 45 Nos. 37 and 38","~6 min","next in book order, both in E flat. No. 37 (Moderato, q = 88, 24 bars): scales in eighths with slurred 16th turns, one run at tempo. No. 38 is the stretch (Moderato, q = 60, 62 bars): continuous 16ths in broken chords over all four strings, a bow-arm etude, ending on two chords. Every bar numbered. No. 38: sight-read it once, PAUSE and fix the bars you noted in both, then one clean run"],
+         ["Song in E, written for you","~3.5 min","an original 32-bar song over piano and strings, made for the bow arm: whole-bow long notes, a C sharp minor middle of eighths crossing three strings, a climb into 4th for the top A, three cadence trills, double stops from today's tables. Twice through"]],
+  etudes:[["Wohlfahrt 37 play-along","q = 88",V+"/tuttle-day9-etude37"],["Wohlfahrt 38 play-along","q = 60",V+"/tuttle-day9-etude38"]],
+  rep:{title:"Bach: Air from Orchestral Suite No. 3, BWV 1068 (new)",why:"Optional, after the lesson: repertoire piece 2 (McInnes Level I, \"JS Bach: Air\"), next after Bist du bei mir. The famous first-violin tune an octave lower in its own key, D major, all in 1st position with no shifts, over the real second violin, viola and continuo parts (piano + cello). Slow and singing (q = 44), every bar numbered, both repeats written out. The small notes are quick grace notes. Long notes for today's vibrato and whole bows.",
+   pdf:V+"/f/tuttle-rep-bach-air.pdf",
+   tracks:[["With viola guide","q = 44",V+"/tuttle-rep-bach-air-100",1],["You alone","q = 44",V+"/tuttle-rep-bach-air-noguide"],["90%","q = 40",V+"/tuttle-rep-bach-air-90"],["75%","q = 33",V+"/tuttle-rep-bach-air-75"],["60%","q = 26",V+"/tuttle-rep-bach-air-60"]],
+   prev:{title:"Bist du bei mir",url:V+"/tuttle-rep-bist-du-bei-mir-100",pdf:V+"/f/tuttle-rep-bist-du-bei-mir.pdf"}}},
 ];
-const AHEAD=["Chapter 10: Right hand / bow-arm concepts","Chapter 11: Bow strokes and articulations","Chapter 12: String crossings","Chapter 13: Bow changes and distribution","Chapter 14: Chords","Chapter 15: Coordination","Etude play-alongs, chapter by chapter"];
+const AHEAD=["Chapter 11: Bow strokes and articulations","Chapter 12: String crossings","Chapter 13: Bow changes and distribution","Chapter 14: Chords","Chapter 15: Coordination","Etude play-alongs, chapter by chapter"];
 // The lesson you're on. It only moves when you say "next".
-const CURRENT=8;
+const CURRENT=9;
 // What was planned, by date. Each entry runs until the next one (a new entry is added only
 // when you say "next"), so history keeps showing what was planned on each day.
-const PLAN=[{from:"2026-11-22",lesson:1},{from:"2026-11-25",lesson:2},{from:"2026-11-27",lesson:3},{from:"2026-11-28",lesson:4},{from:"2026-11-30",lesson:5},{from:"2026-12-01",lesson:6},{from:"2026-12-03",lesson:7},{from:"2026-12-06",lesson:8}];
+const PLAN=[{from:"2026-11-22",lesson:1},{from:"2026-11-25",lesson:2},{from:"2026-11-27",lesson:3},{from:"2026-11-28",lesson:4},{from:"2026-11-30",lesson:5},{from:"2026-12-01",lesson:6},{from:"2026-12-03",lesson:7},{from:"2026-12-06",lesson:8},{from:"2026-12-12",lesson:9}];
 const PLAN_START=PLAN[0].from;
 // What you actually did, logged only from what you tell me. Examples of the shape:
 //  {date:"2026-11-22",did:1}                       -> did lesson 1 as planned
@@ -171,7 +185,8 @@ const LOG=[{date:"2026-11-24",did:1},    // 11/24: played Day 1 v2 start to fini
            {date:"2026-11-29",did:4},    // 11/29: Day 4 done (his report; he said "next" that evening)
            {date:"2026-12-01",did:5},    // 12/1: Day 5 played by 12/1 (his verdict: Polo good; spin missed; Kayser 16 too hard); "next" 12:45 PM
            {date:"2026-12-02",did:6},    // 12/2: Day 6 played (his words 12/3: "pretty good", "at the bottom edge of the Goldilocks zone"); "next" 10:12 AM 12/3
-           {date:"2026-12-05",did:7}];   // 12/5: Day 7 played by 12/5 (his report 11:24 PM: "I got through it"; his 12/5 note in spec 38: "right in that Goldilocks zone"); "next" 11:24 PM
+           {date:"2026-12-05",did:7},    // 12/5: Day 7 played by 12/5 (his report 11:24 PM: "I got through it"; his 12/5 note in spec 38: "right in that Goldilocks zone"); "next" 11:24 PM
+           {date:"2026-12-10",did:8,rep:"Bist du bei mir"}];   // 12/10: Day 8 + Fugue 8 + the optional Bist du bei mir played by 12/10 (his report to the stand-in; no difficulty verdict); "next" again Sat 12/12 9:26 AM
 
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const now=new Date(),today=ymd(now);
@@ -187,12 +202,13 @@ document.getElementById("today").innerHTML=`<div style="color:var(--mute);font-w
 ${L.parts?`<ol style="margin:0 0 12px;padding-left:22px">${L.parts.map(x=>`<li><b>${x[0]}</b> <span class="note">(${x[1]})</span>: ${x[2]}</li>`).join("")}</ol>`:""}
 ${L.spin?`<p style="margin:0 0 6px"><b style="color:var(--acc)">First, spinning sound (~5.5 min): today it's the ${SP[1]}.</b> <span class="note">Tomorrow: ${SPN[1]}.</span></p><div class="row" style="margin-bottom:10px"><a class="btn go" href="${V}/tuttle-spin-${SP[0]}">▶ Spinning sound: ${SP[1]}</a></div>`:""}
 ${L.spin7?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (C string, Thursday's, with the longer 36/51/66 s bows). Repeating this lesson on another day? Today's string is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the C string with the video.</p>`:""}
+${L.spin9?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (D + G double stop, Saturday's, 36/51/66 s bows). Repeating this lesson on another day? Today's is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the D + G double stop with the video.</p>`:""}
 ${L.spin8?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (G + C double stop, Sunday's, 36/51/66 s bows). Repeating this lesson on another day? Today's is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the G + C double stop with the video.</p>`:""}
 ${L.spin6?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video now</b> (D string, Tuesday's). Repeating this lesson on another day? Today's string is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a>, or just play the D string with the video.</p>`:""}
 <div class="row"><a class="btn go" href="${L.video}">▶ Start the lesson video (${L.mins} min)</a>${L.pdf?`<a class="btn" href="${L.pdf}">📄 PDF part (bar numbers)</a>`:""}<button onclick="setT(30);toggleT()">Start a 30 min timer</button></div>
 ${L.etudes?`<p class="note" style="margin:10px 0 4px"><b style="color:var(--acc)">Etude play-alongs on their own</b> (one tempo, every bar numbered, click + viola guide), for a second run or for bar-fixing:</p><div class="row">${L.etudes.map(t=>`<a class="btn" href="${t[2]}">${t[0]} <span style="opacity:.75;font-size:.88rem">(${t[1]})</span></a>`).join("")}</div>`:""}
 ${L.ladder?`<p class="note" style="margin:10px 0 4px"><b style="color:var(--acc)">Etude play-along tracks, pick by feel (Goldilocks):</b> too fast? drop down; too easy? go up. Click + viola guide in all.</p><div class="row">${L.ladder.map((t,i)=>`<a class="btn${i===0?" go":""}" href="${t[2]}">${t[0]} <span style="opacity:.75;font-size:.88rem">(${t[1]})</span></a>`).join("")}</div>`:""}
-${L.rep?`<h3 style="margin:16px 0 4px;font-size:1.1rem">Then, if you want more: ${L.rep.title}</h3><p class="note" style="margin:0 0 8px">${L.rep.why}</p><div class="row">${L.rep.tracks.map(t=>`<a class="btn${t[3]?" go":""}" href="${t[2]}">${t[0]} <span style="opacity:.75;font-size:.88rem">(${t[1]})</span></a>`).join("")}<a class="btn" href="${L.rep.pdf}">📄 Part (bar numbers)</a></div>`:""}
+${L.rep?`<h3 style="margin:16px 0 4px;font-size:1.1rem">Then, if you want more: ${L.rep.title}</h3><p class="note" style="margin:0 0 8px">${L.rep.why}</p><div class="row">${L.rep.tracks.map(t=>`<a class="btn${t[3]?" go":""}" href="${t[2]}">${t[0]} <span style="opacity:.75;font-size:.88rem">(${t[1]})</span></a>`).join("")}<a class="btn" href="${L.rep.pdf}">📄 Part (bar numbers)</a></div>${L.rep.prev?`<p class="note" style="margin:6px 0 0">Previous piece: <a href="${L.rep.prev.url}" style="color:var(--mute)">${L.rep.prev.title}</a> · <a href="${L.rep.prev.pdf}" style="color:var(--mute)">part</a></p>`:""}`:""}
 ${L.v1?`<p class="note" style="margin:8px 0 0"><a href="${L.v1}" style="color:var(--mute)">v1 (body-work only)</a></p>`:""}
 <p class="note" style="margin:10px 0 0"><b style="color:var(--acc)">Repeat until solid.</b> Do this same lesson every day until it feels solid, then tell me "next" and Day ${L.n+1} takes its place. The calendar never moves on by itself.</p>`;
 
@@ -256,9 +272,15 @@ const FUGUES=[
           ["Slow, you alone","q = 52",V+"/bwv853-alto-slow-noguide"]],
   part:F+"bwv853-alto-viola-part.pdf",score:F+"bwv853-alto-study-score.pdf",
   mp3:[F+"bwv853-alto-slow.mp3",F+"bwv853-alto-slow-noguide.mp3"]},
+ {n:9,title:"Book I, Fugue 9 in E major, BWV 854",voice:"alto",nv:"three",
+  what:"Three voices, and you play the <b>alto</b>, the middle one, and <b>you go first</b>: the alto states the subject alone in bar 1 (an eighth, a quarter a step up, then 16ths climbing by step), the soprano answers in bar 2, the bass enters in bar 3. You have the subject again in bars 7, 16 and 21. E major exactly as Bach wrote it, no octave changes: E on the C string (bars 16, 26, 27) up to F♯ on the A string (bar 8, once). It is short, 29 bars, mostly running 16ths that move by step, at q = 52. Same key as today's scale. The tracks are piano (soprano and bass) with a click all the way through; the sheet stays still and turns a bar early.",
+  tracks:[["Slow, with viola guide","q = 52",V+"/bwv854-alto-slow",1],
+          ["Slow, you alone","q = 52",V+"/bwv854-alto-slow-noguide"]],
+  part:F+"bwv854-alto-viola-part.pdf",score:F+"bwv854-alto-study-score.pdf",
+  mp3:[F+"bwv854-alto-slow.mp3",F+"bwv854-alto-slow-noguide.mp3"]},
 ];
-const FUGUES_AHEAD=["Fugue 9 in E major, BWV 854","Fugue 10 in E minor, BWV 855","…then the rest of Book I in order"];
-const CURRENT_FUGUE=8;
+const FUGUES_AHEAD=["Fugue 10 in E minor, BWV 855","Fugue 11 in F major, BWV 856","…then the rest of Book I in order"];
+const CURRENT_FUGUE=9;
 const FG=FUGUES.find(f=>f.n===CURRENT_FUGUE);
 const PREV=FUGUES.find(f=>f.n===CURRENT_FUGUE-1);
 document.getElementById("bach").innerHTML=`<h3 style="margin:0 0 4px;font-size:1.2rem">${FG.title}: <span style="color:var(--acc)">you play the ${FG.voice}</span> <span class="note" style="font-size:.9rem">(goes with Day ${FG.n})</span></h3>
@@ -277,7 +299,7 @@ function cell(d,inMonth){const k=ymd(d);let tags="";
  const planned=p&&(k<=today||k===PLAN_START||p===PLAN[PLAN.length-1])?p.lesson:null;
  const e=byDate[k];
  if(e&&e.sub)tags+=`<span class="tag sub">${e.sub}</span>`+(planned?`<span class="tag plan">planned: Day ${planned}</span>`:"");
- else if(e&&e.did)tags+=`<span class="tag did">did Day ${e.did}</span>`;
+ else if(e&&e.did)tags+=`<span class="tag did">did Day ${e.did}</span>`+(e.rep?`<span class="tag did">+ ${e.rep}</span>`:"");
  else if(planned)tags+=`<span class="tag plan">planned: Day ${planned}</span>`;
  return `<div class="d${k===today?" today":""}${inMonth?"":" out"}"><span class="n">${d.getDate()}</span>${tags}</div>`}
 function month(y,m){const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));let h=`<h3 style="margin:12px 0 6px;font-size:1rem">${first.toLocaleString("en-US",{month:"long",year:"numeric"})}</h3><div class="tl">`+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="h">${x}</div>`).join("");
