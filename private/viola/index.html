@@ -168,13 +168,28 @@ const LESSONS=[
    pdf:V+"/f/tuttle-rep-bach-air.pdf",
    tracks:[["With viola guide","q = 44",V+"/tuttle-rep-bach-air-100",1],["You alone","q = 44",V+"/tuttle-rep-bach-air-noguide"],["90%","q = 40",V+"/tuttle-rep-bach-air-90"],["75%","q = 33",V+"/tuttle-rep-bach-air-75"],["60%","q = 26",V+"/tuttle-rep-bach-air-60"]],
    prev:{title:"Bist du bei mir",url:V+"/tuttle-rep-bist-du-bei-mir-100",pdf:V+"/f/tuttle-rep-bist-du-bei-mir.pdf"}}},
+ {n:10,title:"Chapter 11: Bow strokes and articulations",mins:28,video:V+"/tuttle-day10",pdf:V+"/f/tuttle-day10.pdf",spin10:true,
+  what:"Same level as Day 9 (your verdict: right in the Goldilocks zone, a little ahead of it), so no step up. Wohlfahrt 38 comes back as a tempo ladder with two slow drills first, then the next new etude, No. 39. <b>Every bar is numbered now</b>, the song and the drills too, so you can call out a bar. Chapter 11's cues (Kashkashian, LaCourse, Ramsey, Ritscher, Rodland) pop up on screen, plus your own: shift AND collapse.",
+  parts:[["Spinning sound, open D string","~6 min, inside the video","Tuesday's slot in the rotation: a down-bow and an up-bow at 36, 51 and 66 s, click at 40, drone on D"],
+         ["Scales with Chapter 11's strokes","~2.5 min","E flat major in Polo's 1st-position shape (Day 6's hand, and the key of Wohlfahrt 38, so its A flat is in your ear) in détaché, martelé, hooked bowing and slurs shaped through the middle; E minor (the key of today's Fugue 10) in Day 9's low-2nd hand, short separate eighths then shaped pairs"],
+         ["Chapter 11 on open strings","~1.5 min","Ramsey's snap at the tip, 16ths from the elbow, then 16ths travelling toward the frog until the bow bounces by itself; martelé (catch, release, stop), collé at the frog, hooked bowing, and Rodland's squeegee into the bridge and out"],
+         ["Shift AND collapse","~2 min","your 12/14 insight as a drill: in E flat, the 1st finger shifts from 1st to 3rd position, then 2, 3 and 4 drop in close, one at a time, checked on the drone (the D string is exactly Wohlfahrt 38's bar 1); then 6ths and 3rds shifting 1st to 3rd. Place the lower note on the drone, then tune the top note to its partner until it stops beating; some pairs clash with the drone on purpose"],
+         ["Wohlfahrt 38, carried over as a ladder","~11 min","bars 51-53 slowly three times (the A flat in bar 52 sits low, close to the G), then bar 41 (= bar 1) taken apart: the shift, then the 3rd finger dropped in close and checked on the drone. Then full runs at 75 % (q = 45) and 85 % (q = 51), a PAUSE to fix the bars that broke, and 100 % (q = 60)"],
+         ["Wohlfahrt 39, new","~3 min","next in book order, F major, Moderato, q = 80, 56 bars: slurred arpeggios over all four strings up to G in 3rd position; shape each slur, the elbow leads. One run: note the bars that break"],
+         ["Song in E minor, written for you","~1.5 min","an original 24-bar song over piano and strings, made for the strokes: détaché eighths against martelé quarters, hooked pairs, a G major middle in 3rd position with crossing eighths, and a last note in one squeegee bow. Once through, every bar numbered"]],
+  etudes:[["Wohlfahrt 38, bars 51-53 slow","q = 40",V+"/tuttle-day10-etude38-bars51-53"],["Wohlfahrt 38, bar 41 drill","q = 40",V+"/tuttle-day10-etude38-bar41"],["Wohlfahrt 39 play-along (new)","q = 80",V+"/tuttle-day10-etude39"]],
+  ladder:[["Wohlfahrt 38, 75 %","q = 45",V+"/tuttle-day10-etude38-75"],["Wohlfahrt 38, 85 %","q = 51",V+"/tuttle-day10-etude38-85"],["Wohlfahrt 38, 100 %","q = 60",V+"/tuttle-day10-etude38-100"]],
+  rep:{title:"Bach: Air from Orchestral Suite No. 3, BWV 1068 (still)",why:"Optional, after the lesson: Day 9's repertoire piece carries over (repeat until solid; no report on it yet). D major, all in 1st position, slow and singing (q = 44), every bar numbered, both repeats written out. Try today's slurs shaped through the middle on its long phrases.",
+   pdf:V+"/f/tuttle-rep-bach-air.pdf",
+   tracks:[["With viola guide","q = 44",V+"/tuttle-rep-bach-air-100",1],["You alone","q = 44",V+"/tuttle-rep-bach-air-noguide"],["90%","q = 40",V+"/tuttle-rep-bach-air-90"],["75%","q = 33",V+"/tuttle-rep-bach-air-75"],["60%","q = 26",V+"/tuttle-rep-bach-air-60"]],
+   prev:{title:"Bist du bei mir",url:V+"/tuttle-rep-bist-du-bei-mir-100",pdf:V+"/f/tuttle-rep-bist-du-bei-mir.pdf"}}},
 ];
-const AHEAD=["Chapter 11: Bow strokes and articulations","Chapter 12: String crossings","Chapter 13: Bow changes and distribution","Chapter 14: Chords","Chapter 15: Coordination","Etude play-alongs, chapter by chapter"];
+const AHEAD=["Chapter 12: String crossings","Chapter 13: Bow changes and distribution","Chapter 14: Chords","Chapter 15: Coordination","Etude play-alongs, chapter by chapter"];
 // The lesson you're on. It only moves when you say "next".
-const CURRENT=9;
+const CURRENT=10;
 // What was planned, by date. Each entry runs until the next one (a new entry is added only
 // when you say "next"), so history keeps showing what was planned on each day.
-const PLAN=[{from:"2026-11-22",lesson:1},{from:"2026-11-25",lesson:2},{from:"2026-11-27",lesson:3},{from:"2026-11-28",lesson:4},{from:"2026-11-30",lesson:5},{from:"2026-12-01",lesson:6},{from:"2026-12-03",lesson:7},{from:"2026-12-06",lesson:8},{from:"2026-12-12",lesson:9}];
+const PLAN=[{from:"2026-11-22",lesson:1},{from:"2026-11-25",lesson:2},{from:"2026-11-27",lesson:3},{from:"2026-11-28",lesson:4},{from:"2026-11-30",lesson:5},{from:"2026-12-01",lesson:6},{from:"2026-12-03",lesson:7},{from:"2026-12-06",lesson:8},{from:"2026-12-12",lesson:9},{from:"2026-12-15",lesson:10}];
 const PLAN_START=PLAN[0].from;
 // What you actually did, logged only from what you tell me. Examples of the shape:
 //  {date:"2026-11-22",did:1}                       -> did lesson 1 as planned
@@ -186,7 +201,8 @@ const LOG=[{date:"2026-11-24",did:1},    // 11/24: played Day 1 v2 start to fini
            {date:"2026-12-01",did:5},    // 12/1: Day 5 played by 12/1 (his verdict: Polo good; spin missed; Kayser 16 too hard); "next" 12:45 PM
            {date:"2026-12-02",did:6},    // 12/2: Day 6 played (his words 12/3: "pretty good", "at the bottom edge of the Goldilocks zone"); "next" 10:12 AM 12/3
            {date:"2026-12-05",did:7},    // 12/5: Day 7 played by 12/5 (his report 11:24 PM: "I got through it"; his 12/5 note in spec 38: "right in that Goldilocks zone"); "next" 11:24 PM
-           {date:"2026-12-10",did:8,rep:"Bist du bei mir"}];   // 12/10: Day 8 + Fugue 8 + the optional Bist du bei mir played by 12/10 (his report to the stand-in; no difficulty verdict); "next" again Sat 12/12 9:26 AM
+           {date:"2026-12-10",did:8,rep:"Bist du bei mir"},   // 12/10: Day 8 + Fugue 8 + the optional Bist du bei mir played by 12/10 (his report to the stand-in; no difficulty verdict); "next" again Sat 12/12 9:26 AM
+           {date:"2026-12-14",did:9,note:"Goldilocks zone, slightly ahead; No. 38 too hard at tempo, carried over"}];   // 12/14: Day 9 played (his verdict: "right in the Goldilocks zone... pushed a little ahead of it"; Wohlfahrt 38 too hard at tempo, carried over as a ladder into Day 10)
 
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const now=new Date(),today=ymd(now);
@@ -203,6 +219,7 @@ ${L.parts?`<ol style="margin:0 0 12px;padding-left:22px">${L.parts.map(x=>`<li><
 ${L.spin?`<p style="margin:0 0 6px"><b style="color:var(--acc)">First, spinning sound (~5.5 min): today it's the ${SP[1]}.</b> <span class="note">Tomorrow: ${SPN[1]}.</span></p><div class="row" style="margin-bottom:10px"><a class="btn go" href="${V}/tuttle-spin-${SP[0]}">▶ Spinning sound: ${SP[1]}</a></div>`:""}
 ${L.spin7?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (C string, Thursday's, with the longer 36/51/66 s bows). Repeating this lesson on another day? Today's string is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the C string with the video.</p>`:""}
 ${L.spin9?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (D + G double stop, Saturday's, 36/51/66 s bows). Repeating this lesson on another day? Today's is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the D + G double stop with the video.</p>`:""}
+${L.spin10?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (open D string, Tuesday's, 36/51/66 s bows). Repeating this lesson on another day? Today's is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the D string with the video.</p>`:""}
 ${L.spin8?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video</b> (G + C double stop, Sunday's, 36/51/66 s bows). Repeating this lesson on another day? Today's is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a> (30/45/60 s), or just play the G + C double stop with the video.</p>`:""}
 ${L.spin6?`<p class="note" style="margin:0 0 8px"><b style="color:var(--acc)">The spinning sound is inside the video now</b> (D string, Tuesday's). Repeating this lesson on another day? Today's string is the ${SP[1]}: <a href="${V}/tuttle-spin-${SP[0]}" style="color:var(--acc)">spin video</a>, or just play the D string with the video.</p>`:""}
 <div class="row"><a class="btn go" href="${L.video}">▶ Start the lesson video (${L.mins} min)</a>${L.pdf?`<a class="btn" href="${L.pdf}">📄 PDF part (bar numbers)</a>`:""}<button onclick="setT(30);toggleT()">Start a 30 min timer</button></div>
@@ -278,9 +295,15 @@ const FUGUES=[
           ["Slow, you alone","q = 52",V+"/bwv854-alto-slow-noguide"]],
   part:F+"bwv854-alto-viola-part.pdf",score:F+"bwv854-alto-study-score.pdf",
   mp3:[F+"bwv854-alto-slow.mp3",F+"bwv854-alto-slow-noguide.mp3"]},
+ {n:10,title:"Book I, Fugue 10 in E minor, BWV 855",voice:"bass, an octave up",nv:"two",
+  what:"The only <b>two-voice</b> fugue in Book I, so there is no alto: you play Bach's <b>bass line, the whole of it an octave higher</b> (E3 on the C string up to G5 in 3rd position on the A string), in E minor. The soprano (on piano) states the subject alone in bar 1: four 16ths up a chord, then 16ths circling a held top note while the notes under it fall by half steps. <b>You answer in bar 3</b>, and have it again in bars 13, 20, 30 and 40. In bars 19 and 38 both voices play the same line in octaves, a sudden unison run. Steady 16ths in 3/4, slow at q = 50, click on every beat, no scroll bar.",
+  tracks:[["Slow, with viola guide","q = 50",V+"/bwv855-bass-slow",1],
+          ["Slow, you alone","q = 50",V+"/bwv855-bass-slow-noguide"]],
+  part:F+"bwv855-bass-viola-part.pdf",score:F+"bwv855-bass-study-score.pdf",
+  mp3:[F+"bwv855-bass-slow.mp3",F+"bwv855-bass-slow-noguide.mp3"]},
 ];
-const FUGUES_AHEAD=["Fugue 10 in E minor, BWV 855","Fugue 11 in F major, BWV 856","…then the rest of Book I in order"];
-const CURRENT_FUGUE=9;
+const FUGUES_AHEAD=["Fugue 11 in F major, BWV 856","Fugue 12 in F minor, BWV 857","…then the rest of Book I in order"];
+const CURRENT_FUGUE=10;
 const FG=FUGUES.find(f=>f.n===CURRENT_FUGUE);
 const PREV=FUGUES.find(f=>f.n===CURRENT_FUGUE-1);
 document.getElementById("bach").innerHTML=`<h3 style="margin:0 0 4px;font-size:1.2rem">${FG.title}: <span style="color:var(--acc)">you play the ${FG.voice}</span> <span class="note" style="font-size:.9rem">(goes with Day ${FG.n})</span></h3>
@@ -299,7 +322,7 @@ function cell(d,inMonth){const k=ymd(d);let tags="";
  const planned=p&&(k<=today||k===PLAN_START||p===PLAN[PLAN.length-1])?p.lesson:null;
  const e=byDate[k];
  if(e&&e.sub)tags+=`<span class="tag sub">${e.sub}</span>`+(planned?`<span class="tag plan">planned: Day ${planned}</span>`:"");
- else if(e&&e.did)tags+=`<span class="tag did">did Day ${e.did}</span>`+(e.rep?`<span class="tag did">+ ${e.rep}</span>`:"");
+ else if(e&&e.did)tags+=`<span class="tag did">did Day ${e.did}</span>`+(e.rep?`<span class="tag did">+ ${e.rep}</span>`:"")+(e.note?`<span class="tag" style="opacity:.8;font-style:italic">${e.note}</span>`:"");
  else if(planned)tags+=`<span class="tag plan">planned: Day ${planned}</span>`;
  return `<div class="d${k===today?" today":""}${inMonth?"":" out"}"><span class="n">${d.getDate()}</span>${tags}</div>`}
 function month(y,m){const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));let h=`<h3 style="margin:12px 0 6px;font-size:1rem">${first.toLocaleString("en-US",{month:"long",year:"numeric"})}</h3><div class="tl">`+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="h">${x}</div>`).join("");
