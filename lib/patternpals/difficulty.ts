@@ -77,7 +77,8 @@ export const estimateDifficulty = (pattern: Pattern): DifficultyEstimate => {
     // 4-club patterns are drills rather than full passing
     score -= 0.5;
   }
-  const searchable = `${pattern.name} ${(pattern.aliases ?? []).join(' ')}`;
+  // Funky Orbit's family (e.g. "7 club period 7 Zaps with triple") names the throws even when the pattern is just a siteswap.
+  const searchable = `${pattern.name} ${(pattern.aliases ?? []).join(' ')} ${pattern.tags.includes('source:funkyorbit') ? pattern.derived?.funkyOrbit?.family ?? '' : ''}`;
   for (const rule of NAME_RULES) {
     if (rule.test.test(searchable) && !(rule.unless && rule.unless.test(searchable))) {
       score += rule.points;

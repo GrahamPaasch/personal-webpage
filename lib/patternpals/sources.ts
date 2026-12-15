@@ -7,13 +7,15 @@
  *   compatible 4-handed siteswaps. We compute compatibility locally with the book's definition
  *   (same period, same catching interface) and link to the list for the full table.
  * - Passing Pattern Anthology (Markus Walter, CC BY-SA 4.0): the notation we reuse with attribution.
+ * - Project Funky Orbit (Piet & Mees, https://funkyorbit.nl/patterns/): their list of two-person
+ *   patterns; we keep only notation, counts, family and star rating, and link back to each one.
  */
 import { getPatternExcerpt } from './excerpts';
 import { getPatternSources } from './atlas';
 import type { Pattern } from './types';
 
 export type ExternalLink = {
-  provider: 'passist' | 'kaestner-list' | 'modern-passing' | 'anthology';
+  provider: 'passist' | 'kaestner-list' | 'modern-passing' | 'anthology' | 'funky-orbit' | 'source-page';
   label: string;
   href: string;
   attribution: string;
@@ -60,6 +62,22 @@ export const getExternalLinks = (pattern: Pattern): ExternalLink[] => {
       attribution: 'Markus Walter (CC BY-SA 4.0)',
     });
   }
+  if (derived?.funkyOrbit) {
+    links.push({
+      provider: 'funky-orbit',
+      label: `${derived.funkyOrbit.name ? `“${derived.funkyOrbit.name.split(';')[0].trim()}” ` : ''}on Funky Orbit (${derived.funkyOrbit.stars}★)`,
+      href: derived.funkyOrbit.url,
+      attribution: 'Project Funky Orbit by Piet & Mees',
+    });
+  }
+  if (derived?.sourcePage) {
+    links.push({
+      provider: 'source-page',
+      label: derived.sourcePage.label,
+      href: derived.sourcePage.href,
+      attribution: derived.sourcePage.attribution,
+    });
+  }
   return links;
 };
 
@@ -87,6 +105,9 @@ export const getProvenance = (pattern: Pattern): ProvenanceLine[] => {
   }
   if (derived?.syncPair) {
     lines.push({ field: 'Local siteswaps', value: derived.syncPair.join(' | '), source: `${derived.notationSource ?? 'book'}; validated locally` });
+  }
+  if (derived?.funkyOrbit) {
+    lines.push({ field: 'Funky Orbit', value: `${derived.funkyOrbit.family}, ${derived.funkyOrbit.stars}★`, source: 'Project Funky Orbit (Piet & Mees), funkyorbit.nl' });
   }
   if (derived?.related?.length) {
     lines.push({ field: 'Related patterns', value: derived.related.map((r) => r.name).join(', '), source: 'Will Murray, "Related patterns"' });

@@ -42,6 +42,7 @@ import {
   getPatternType,
   getPatternTypeClassification,
   getVisualAidBrief,
+  isBookPdf,
   patternSupportsJugglers,
   summarizeCommunityMemory,
 } from '@/lib/patternpals/atlas';
@@ -2955,10 +2956,10 @@ export default function PatternPalsApp({ initialPatternId }: PatternPalsAppProps
                       href={book.file}
                       target="_blank"
                       rel="noreferrer"
-                      download
+                      download={isBookPdf(book) || undefined}
                     >
                       <span>{book.title}</span>
-                      <span className="patternpals-book-action">Download PDF</span>
+                      <span className="patternpals-book-action">{isBookPdf(book) ? 'Download PDF' : 'Open'}</span>
                     </a>
                   ))}
                 </div>
@@ -3068,10 +3069,10 @@ export default function PatternPalsApp({ initialPatternId }: PatternPalsAppProps
                     href={book.file}
                     target="_blank"
                     rel="noreferrer"
-                    download
+                    download={isBookPdf(book) || undefined}
                   >
                     <span>{book.title}</span>
-                    <span className="patternpals-book-action">Download PDF</span>
+                    <span className="patternpals-book-action">{isBookPdf(book) ? 'Download PDF' : 'Open'}</span>
                   </a>
                 ))}
               </div>

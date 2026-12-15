@@ -1,5 +1,6 @@
 import type { MetadataProvenance, Pattern } from './types';
 import { PATTERN_DERIVED } from './derived';
+import { FUNKY_ORBIT_MATCHES, FUNKY_ORBIT_PATTERNS } from './funkyorbit';
 
 export const PATTERN_LIBRARY: Pattern[] = [
   {
@@ -10060,13 +10061,51 @@ const BOOK_DERIVED_PROVENANCE: MetadataProvenance = {
   note: 'Derived from the source book (chapter, heading, "Jugglers:" field or index qualifier); see pattern.derived.jugglersProvenance.',
 };
 
+/** Patterns that come from people rather than the books (each links to where it is explained). */
+const PERSONAL_SOURCE_PATTERNS: Pattern[] = [
+  {
+    id: '8_club_pass_pass_self_pass_self_jim_s',
+    name: "8 Club Pass Pass Self Pass Self Jim's",
+    difficulty: 'Advanced',
+    difficultyProvenance: { confidence: 'curated', source: 'maintainer', note: 'Every throw a double with a non-alternating hand sequence; 4 clubs per juggler.' },
+    requiredJugglers: 2,
+    numJugglers: 2,
+    numObjects: 8,
+    props: ['clubs'],
+    description: 'Two jugglers, eight clubs, every throw a double, pass-pass-self-pass-self with a non-alternating hand sequence; worked out by Drew Young (2025).',
+    tags: ['passing', 'doubles', 'source:drew_young'],
+    prerequisites: [],
+    patternType: 'passing',
+    rhythm: 'pass pass self pass self',
+    timing: 'sync',
+    aliases: ["Jim's 8-club", 'pass pass self pass self (8 clubs)'],
+    derived: {
+      numJugglers: 2,
+      jugglersProvenance: 'Drew Young (email, 20 July 2025)',
+      numClubs: 8,
+      clubsProvenance: 'Drew Young (email, 20 July 2025)',
+      sourcePage: {
+        href: '/juggling/jims-8-club',
+        label: 'Animation, hand tables and notation',
+        attribution: 'Worked out by Drew Young (2025)',
+      },
+    },
+  },
+];
+
+PATTERN_LIBRARY.push(...FUNKY_ORBIT_PATTERNS, ...PERSONAL_SOURCE_PATTERNS);
+
 PATTERN_LIBRARY.forEach((pattern) => {
   const metadata = PATTERN_METADATA_OVERRIDES[pattern.id];
   if (metadata) {
     Object.assign(pattern, metadata);
   }
 
-  const derived = PATTERN_DERIVED[pattern.id];
+  let derived = PATTERN_DERIVED[pattern.id] ?? pattern.derived;
+  const funkyOrbit = FUNKY_ORBIT_MATCHES[pattern.id];
+  if (funkyOrbit) {
+    derived = { ...(derived ?? {}), funkyOrbit };
+  }
   if (derived) {
     pattern.derived = derived;
     if (typeof derived.numJugglers === 'number') {

@@ -13,6 +13,7 @@ import {
   getPatternSources,
   getPatternTiming,
   getPatternTypeClassification,
+  isBookPdf,
 } from '@/lib/patternpals/atlas';
 import type { PatternTiming } from '@/lib/patternpals/atlas';
 import { DIFFICULTY_BANDS, estimateDifficulty } from '@/lib/patternpals/difficulty';
@@ -485,7 +486,7 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
                       rel="noreferrer"
                       title={link.attribution}
                     >
-                      {link.provider === 'passist' ? '▶ ' : link.provider === 'anthology' ? '📘 ' : '📚 '}
+                      {link.provider === 'passist' ? '▶ ' : link.provider === 'anthology' ? '📘 ' : link.provider === 'funky-orbit' ? '🪐 ' : link.provider === 'source-page' ? '🎬 ' : '📚 '}
                       {link.label}
                     </a>
                   ))}
@@ -529,9 +530,9 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
                   <p className="patternpals-sources-label">📚 Source books</p>
                   <div className="patternpals-book-list">
                     {randSources.sources.map((book) => (
-                      <a key={book.tag} className="patternpals-book-link" href={book.file} target="_blank" rel="noreferrer" download>
+                      <a key={book.tag} className="patternpals-book-link" href={book.file} target="_blank" rel="noreferrer" download={isBookPdf(book) || undefined}>
                         <span>{book.title}</span>
-                        <span className="patternpals-book-action">Download PDF</span>
+                        <span className="patternpals-book-action">{isBookPdf(book) ? 'Download PDF' : 'Open'}</span>
                       </a>
                     ))}
                   </div>

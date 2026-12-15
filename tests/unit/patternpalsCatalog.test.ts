@@ -40,8 +40,9 @@ describe('PatternPals catalog cleanup', () => {
     }
   });
 
-  test('most patterns carry a book-derived juggler count', () => {
-    const derived = PATTERN_LIBRARY.filter((p) => typeof PATTERN_DERIVED[p.id]?.numJugglers === 'number').length;
+  test('most patterns carry a source-derived juggler count', () => {
+    // book patterns via derived.ts; Funky Orbit and personal-source patterns carry theirs inline
+    const derived = PATTERN_LIBRARY.filter((p) => typeof (PATTERN_DERIVED[p.id] ?? p.derived)?.numJugglers === 'number').length;
     expect(derived / PATTERN_LIBRARY.length).toBeGreaterThan(0.97);
   });
 

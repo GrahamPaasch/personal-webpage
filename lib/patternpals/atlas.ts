@@ -120,7 +120,20 @@ export const PATTERN_BOOKS: PatternBook[] = [
     title: 'Passing Progression Flowchart',
     file: '/patternpals/books/Curriculum-Flowchart.pdf',
   },
+  {
+    tag: 'source:funkyorbit',
+    title: 'Project Funky Orbit (Piet & Mees)',
+    file: 'https://funkyorbit.nl/patterns/',
+  },
+  {
+    tag: 'source:drew_young',
+    title: 'Drew Young (2025)',
+    file: '/juggling/jims-8-club',
+  },
 ];
+
+/** Book PDFs download; web sources (Funky Orbit, pattern pages) just open. */
+export const isBookPdf = (book: PatternBook) => book.file.toLowerCase().endsWith('.pdf');
 
 const BOOKS_BY_TAG = new Map(PATTERN_BOOKS.map((book) => [book.tag, book]));
 

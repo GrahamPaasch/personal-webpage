@@ -79,6 +79,16 @@ export type PatternScalingModel = {
   notes?: string;
 };
 
+/** A pattern on Project Funky Orbit's list (https://funkyorbit.nl/patterns/); url searches their list for it. */
+export type FunkyOrbitRef = {
+  key: string;
+  url: string;
+  family: string;
+  /** Their difficulty rating, 0.5–5 stars. */
+  stars: number;
+  name?: string;
+};
+
 /** Metadata derived from the source books by scripts/patternpals/derive_books.py (see lib/patternpals/derived.ts). */
 export type PatternDerivedMeta = {
   numJugglers?: number;
@@ -111,6 +121,10 @@ export type PatternDerivedMeta = {
     interface?: string;
     remark?: string;
   };
+  /** Present when the pattern is on Project Funky Orbit's list. */
+  funkyOrbit?: FunkyOrbitRef;
+  /** A page (on this site or elsewhere) that explains/animates this pattern. */
+  sourcePage?: { href: string; label: string; attribution: string };
 };
 
 export type Pattern = {
