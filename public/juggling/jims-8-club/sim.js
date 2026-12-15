@@ -2,11 +2,12 @@
  * Pure simulation, no DOM: the two hand-by-hand strings -> throws -> club positions at any beat.
  * Loads in the browser (window.Jims8) and in Node (globalThis.Jims8) for scripts/check-jims-8-club.mjs.
  *
- * Timing model (Drew's causal graph): both jugglers throw on every beat, together. A throw made on
- * beat n is caught by the hand that throws on beat n+2 (the receiving juggler for a pass, the same
- * juggler for a self), just after that hand's own throw. The hand then holds it until its next throw.
- * So every throw is a single (about 2.4 beats in the air) and every hand always holds one club,
- * except for the moment between throwing and catching.
+ * Timing model (Drew's causal graph): both jugglers throw on every beat, together, with the hands
+ * exactly as the strings give them (including hurries: the same hand throwing on consecutive beats).
+ * Every throw is a DOUBLE: about 2.85 beats in the air, two spins, the height of a siteswap 4.
+ * A throw made on beat n lands in the hand that throws on beat n+2 (partner for a pass, own other
+ * hand for a self): that throw is what empties the hand, and the double arrives just before the
+ * hand's following throw. Average beats between a club's throws is 4, so 8 clubs.
  */
 (function (root) {
   // Verbatim from Drew's email, one string per juggler. R/L = hand, p = pass, s = self.
@@ -17,7 +18,7 @@
 
   const PERIOD = 40;   // 8 lines x 5 throws, per juggler
   const CAUSAL = 2;    // a throw on beat n is caught by the hand throwing on beat n+2
-  const AIR = 2.4;     // visual: beats in the air (must be > CAUSAL and < CAUSAL+1)
+  const AIR = 2.85;    // beats in the air: a double (must be > CAUSAL and < CAUSAL+1)
 
   const parse = (s) => {
     const out = [];
@@ -140,6 +141,7 @@
   const clubAxis = (theta, dir) => norm(add(mul(UP, Math.cos(theta)), mul(dir, Math.sin(theta))));
   // apex height for AIR beats at the 100% tempo (beatsPerSecond) under real gravity
   const BEATS_PER_SECOND = 2.6;
+  const SPINS = 2; // doubles
   const HEIGHT = (9.81 * Math.pow(AIR / BEATS_PER_SECOND, 2)) / 8;
 
   function flight(th, k, T) {
@@ -150,7 +152,7 @@
     const pos = lerp(p0, p1, u); pos[1] += 4 * HEIGHT * u * (1 - u);
     let dir = [p1[0] - p0[0], 0, p1[2] - p0[2]];
     dir = Math.hypot(dir[0], dir[2]) > 0.5 ? norm(dir) : JUGGLERS[th.j].fwd;
-    return { pos, axis: clubAxis(2 * Math.PI * u, dir), u };
+    return { pos, axis: clubAxis(2 * Math.PI * SPINS * u, dir), u };
   }
 
   /** All clubs at beat T: [{id, pos, axis, flying, th, k, u}] */
@@ -172,5 +174,5 @@
   /** Rebuild a juggler's string from the simulated throws (used by the check). */
   const partString = (j) => throws.filter((x) => x.j === j).sort((a, b) => a.t - b.t).map((x) => x.h + (x.pass ? 'p' : 's')).join('');
 
-  root.Jims8 = { STRAIGHT, CROSSING, LINES, PERIOD, CAUSAL, AIR, BEATS_PER_SECOND, JNAMES, ROLE, JUGGLERS, throws, NCLUBS, superCycles, problems, clubsAt, handState, flight, local, lineOf, partString, at };
+  root.Jims8 = { SPINS, HEIGHT, STRAIGHT, CROSSING, LINES, PERIOD, CAUSAL, AIR, BEATS_PER_SECOND, JNAMES, ROLE, JUGGLERS, throws, NCLUBS, superCycles, problems, clubsAt, handState, flight, local, lineOf, partString, at };
 })(typeof window !== 'undefined' ? window : globalThis);

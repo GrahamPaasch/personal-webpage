@@ -60,7 +60,7 @@ footer a,p a{color:var(--self)}
 <body>
 <div class="wrap">
 <h1>Jim's 8-club: pass pass self pass self</h1>
-<p class="lede">Two jugglers, eight clubs, every throw a single. Both of you count <b>pass, pass, self, pass, self</b> and throw together on every beat, but which hand throws keeps changing, so the pattern only repeats after 40 throws. One juggler throws every pass straight, the other throws every pass crossed. Drew Young worked out the hands.</p>
+<p class="lede">Two jugglers, eight clubs, every throw a double. Both of you count <b>pass, pass, self, pass, self</b> and throw together on every beat, but which hand throws keeps changing, so the pattern only repeats after 40 throws. One juggler throws every pass straight, the other throws every pass crossed. Drew Young worked out the hands.</p>
 
 <canvas id="c" aria-label="Animation of two jugglers passing eight clubs"></canvas>
 <div class="ctrl">
@@ -85,8 +85,8 @@ footer a,p a{color:var(--self)}
 
 <section>
 <h2>What "pass pass self pass self" means here</h2>
-<p>Both jugglers throw on every beat, at the same moment, and both count the same five beats: <b>pass, pass, self, pass, self</b>. That is three passes in every five throws. Every throw is a single. Selves cross the body (right to left, left to right), like a cascade throw.</p>
-<p>The twist is the hands. In a normal pattern your hands simply alternate. Here they don't: on line 1 your right hand throws three times in a row. Each hand catches straight after it throws and then holds that club until its next turn, so a hand that sits out a few beats just waits with one club in it. Because five is odd and the hands don't alternate, the hand order only comes back around after eight sets of five. Those eight sets are the table below.</p>
+<p>Both jugglers throw on every beat, at the same moment, and both count the same five beats: <b>pass, pass, self, pass, self</b>. That is three passes in every five throws. Every throw is a double, passes and selves alike. Selves cross the body (right to left, left to right).</p>
+<p>The twist is the hands. In a normal pattern your hands simply alternate. Here they don't: on line 1 your right hand throws three times in a row. Those repeats are hurries: the double lands just before that hand's next throw, so you catch and throw again quickly. A hand that sits out a few beats just waits with one club in it. Because five is odd and the hands don't alternate, the hand order only comes back around after eight sets of five. Those eight sets are the table below.</p>
 <p>One of you throws every pass <b>straight</b> (your right to their left, your left to their right). The other throws every pass <b>crossed</b> (your right to their right, your left to their left). In Drew's email that is Graham on straights and Nick on crosses.</p>
 </section>
 
@@ -112,8 +112,8 @@ footer a,p a{color:var(--self)}
 <p>So <code>RpRpRsLpLs</code> is line 1 (RRRLL) with the rhythm written in: right passes, right passes, right selfs, left passes, left selfs. Graham's straight part is lines 1 to 8 in order. Nick's crossing part is the same eight lines starting at line 7, which is the "two lines behind" from the table:</p>
 <p class="str" id="strG"></p>
 <p class="str" id="strN"></p>
-<p>In siteswap terms, every self is a <code>3</code> and every pass is a <code>3p</code> (Drew writes the crossed ones as <code>3xp</code>; the <code>x</code> flips which of your partner's hands it lands in). Here a "3" means a single: the club is caught by the hand that throws two beats after you, just after that hand lets go of its own club. Count the clubs that way and you get two in the air and two in the hands for each juggler, eight in total.</p>
-<p>The animation is built straight from those two strings, and a small check (<code>scripts/check-jims-8-club.mjs</code> in the site's repo) confirms that the throws it shows, beat by beat, spell out both strings exactly; that every self crosses; that every one of Graham's passes is straight and every one of Nick's is crossed; and that there are always exactly eight clubs with never more than one in a hand.</p>
+<p>Drew labels every self <code>3</code> and every pass <code>3p</code> or <code>3xp</code> (the <code>x</code> flips which of your partner's hands it lands in). Those are labels from his causal graph, not throw heights: every throw is actually a <b>double</b>. The rule that makes the hands work is that the club you throw on one beat lands in the hand that throws two beats later (your partner's for a pass, your own other hand for a self); that hand's throw is what empties it, and your double arrives just before its next throw. The usual passing arithmetic still holds: clubs = jugglers &times; average throw, and the average time between a club's throws here is 4 beats, so two jugglers keep eight clubs going. Because of the hurries, one club's gap between throws varies from 3 to 6 beats, but every flight is a double.</p>
+<p>The animation is built straight from those two strings, and a small check (<code>scripts/check-jims-8-club.mjs</code> in the site's repo) confirms that the throws it shows, beat by beat, spell out both strings exactly; that every self crosses; that every one of Graham's passes is straight and every one of Nick's is crossed; that every throw flies as a double and lands in the hand that is due to throw two beats later, just before that hand's next throw; and that there are always exactly eight clubs with never more than one in a hand.</p>
 </section>
 
 <section>

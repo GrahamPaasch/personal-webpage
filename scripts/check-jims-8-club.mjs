@@ -31,6 +31,28 @@ ok(['G', 'N'].every((j) => S.partString(j).replace(/[RL]/g, '') === 'ppsps'.repe
 ok(S.throws.filter((t) => !t.pass).every((t) => t.rh !== t.h), 'every self crosses (R->L / L->R): a "3"');
 ok(S.throws.filter((t) => t.pass && t.j === 'G').every((t) => t.kind === 'straight'), "every Graham pass is straight (R->Nick's L, L->Nick's R)");
 ok(S.throws.filter((t) => t.pass && t.j === 'N').every((t) => t.kind === 'cross'), "every Nick pass is crossed (R->Graham's R, L->Graham's L)");
+// every throw is a double: airtime of a siteswap 4 (about 3 beats less a short dwell), two spins
+ok(S.AIR > 2.5 && S.AIR < 3 && S.SPINS === 2, `every throw flies as a double (airtime ${S.AIR} beats, ${S.SPINS} spins)`);
+const h4 = (9.81 * Math.pow(S.AIR / S.BEATS_PER_SECOND, 2)) / 8;
+const rise = (t) => { const a = S.flight(t, 0, t.t).pos[1], b = S.flight(t, 0, t.t + S.AIR * 0.999).pos[1], m = S.flight(t, 0, t.t + S.AIR / 2).pos[1]; return m - (a + b) / 2; };
+ok(S.throws.every((t) => Math.abs(rise(t) - h4) < 0.01), `every throw rises ~${h4.toFixed(2)} m above its hand-to-hand line (double height)`);
+// landing schedule, beat by beat, straight from the email strings (not from the sim's own parse)
+const emailHand = (j, beat) => (j === 'G' ? EMAIL.straight : EMAIL.crossing)[2 * (((beat % 40) + 40) % 40)];
+const emailKind = (j, beat) => (j === 'G' ? EMAIL.straight : EMAIL.crossing)[2 * (((beat % 40) + 40) % 40) + 1];
+let sched = 0;
+for (const t of S.throws) {
+  const rj = emailKind(t.j, t.t) === 'p' ? (t.j === 'G' ? 'N' : 'G') : t.j;
+  if (t.rj !== rj || t.rh !== emailHand(rj, t.t + 2)) sched++;           // lands in the hand due to throw at n+2
+  const catchT = t.t + S.AIR;
+  let next = t.t + 3; while (emailHand(rj, next) !== t.rh) next++;
+  if (!(catchT > t.t + 2 && catchT <= next) || t.L !== next) sched++;   // caught after that throw, re-thrown at that hand's next throw
+}
+ok(sched === 0, `landing schedule: every club lands in the hand due to throw 2 beats later, before its next throw (${sched} mismatches)`);
+const gaps = S.throws.map((t) => t.L - t.t);
+ok(gaps.reduce((a, b) => a + b, 0) / gaps.length === 4, 'average beats between a club\'s throws = 4 (8 clubs / 2 jugglers)');
+// note: Drew's hands have hurries, so "each hand throws every other beat" cannot hold for this pattern
+const hurries = (str) => [...Array(40).keys()].filter((i) => str[2 * i] === str[2 * ((i + 1) % 40)]).length;
+console.log(`info hurries per 40 beats: Graham ${hurries(EMAIL.straight)}, Nick ${hurries(EMAIL.crossing)}; club gaps ${JSON.stringify(gaps.reduce((m, g) => ((m[g] = (m[g] || 0) + 1), m), {}))}`);
 // animation: always 8 clubs, every hand holds at most one, catches happen after the hand's own throw
 let bad = 0;
 for (let T = 0; T < 3 * S.PERIOD * S.superCycles; T += 0.05) {
