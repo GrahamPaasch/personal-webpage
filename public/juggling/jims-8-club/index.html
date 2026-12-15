@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1017'/%3E%3Cg stroke-linecap='round'%3E%3Cline x1='9' y1='24' x2='14' y2='9' stroke='%23ff9f43' stroke-width='3'/%3E%3Cline x1='23' y1='24' x2='18' y2='9' stroke='%232fd6c3' stroke-width='3'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='3.4' fill='%23ff9f43'/%3E%3Ccircle cx='18' cy='8' r='3.4' fill='%232fd6c3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jim's 8-club: pass pass self pass self</title>
+<meta name="description" content="An 8-club, two-person passing pattern in a pass-pass-self-pass-self rhythm, worked out by Drew Young. Animation, hand tables and notation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFF2EF;--surface:#FFFFFF;--ink:#1B2629;--body:#46555A;--muted:#5D6B6F;--line:#D2D9D6;--line-strong:#A9B5B2;--pass:#E0702A;--cross:#D6336C;--self:#2A62C2;--g:#C77700;--n:#1C8C80;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10171A;--surface:#162025;--ink:#E3E9E7;--body:#AAB6B8;--muted:#95A3A6;--line:#25333A;--line-strong:#3B4C52;--pass:#FF9F43;--cross:#FF5C8A;--self:#6C9DF2;--g:#FFB86B;--n:#4FD6C3;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding:40px 20px 64px}
+h1{font-stretch:120%;font-weight:780;font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-0.01em;margin:0 0 12px}
+h2{font-stretch:115%;font-weight:720;font-size:clamp(20px,3.2vw,26px);line-height:1.15;margin:0 0 10px}
+.lede{color:var(--body);max-width:64ch;margin:0 0 20px}
+p,li{color:var(--body);max-width:68ch}
+b,strong{color:var(--ink)}
+section{padding:32px 0 4px;border-top:1px solid var(--line);margin-top:28px}
+canvas{display:block;width:100%;height:min(62vw,520px);background:#0b0e14;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;font-size:14px;color:var(--muted)}
+.ctrl button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer}
+.ctrl button:hover{background:var(--surface)}
+.ctrl button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;gap:0}
+.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:none}
+.speed{display:inline-flex;align-items:center;gap:8px}
+.speed input{width:120px;accent-color:var(--ink)}
+.num{color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.2em;display:inline-block}
+.readout{margin-top:12px;font-size:14px;color:var(--muted)}
+.str{font:13px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;color:var(--muted);margin:6px 0 0}
+.str span{padding:1px 0}
+.str .set{margin-right:.6em;display:inline-block;word-break:normal}
+.str .now{background:var(--ink);color:var(--bg);border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:10px 0 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+table{border-collapse:collapse;font-size:15px;margin:10px 0}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.hands{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+td.hands span{display:inline-block;width:2.1em;text-align:center;padding:2px 0;border-radius:4px;margin-right:2px}
+td.hands .p{background:color-mix(in srgb,var(--pass) 22%,transparent)}
+td.hands .s{background:color-mix(in srgb,var(--self) 18%,transparent)}
+tr.g-on td:first-child{box-shadow:inset 4px 0 0 var(--g)}
+tr.n-on td:first-child{box-shadow:inset -4px 0 0 var(--n)}
+tr.g-on.n-on td:first-child{box-shadow:inset 4px 0 0 var(--g),inset -4px 0 0 var(--n)}
+.who{font-size:13px;font-weight:650}
+.who.g{color:var(--g)}.who.n{color:var(--n)}
+code{font:0.92em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tablewrap{overflow-x:auto}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer a,p a{color:var(--self)}
+.more{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Jim's 8-club: pass pass self pass self</h1>
+<p class="lede">Two jugglers, eight clubs, every throw a single. Both of you count <b>pass, pass, self, pass, self</b> and throw together on every beat, but which hand throws keeps changing, so the pattern only repeats after 40 throws. One juggler throws every pass straight, the other throws every pass crossed. Drew Young worked out the hands.</p>
+
+<canvas id="c" aria-label="Animation of two jugglers passing eight clubs"></canvas>
+<div class="ctrl">
+  <button id="play">Pause</button>
+  <button id="back" title="Back one beat">&#8592; beat</button>
+  <button id="fwd" title="Forward one beat">beat &#8594;</button>
+  <label class="speed">speed <input id="speed" type="range" min="0.1" max="1" step="0.05" value="0.5"> <span id="speedVal" class="num">50%</span></label>
+  <span class="seg" role="group" aria-label="Follow which part">
+    <button id="fG" aria-pressed="true">Straight part (Graham)</button>
+    <button id="fN" aria-pressed="false">Crossing part (Nick)</button>
+  </span>
+</div>
+<div class="legend">
+  <span><i style="border-color:var(--pass)"></i>straight pass</span>
+  <span><i style="border-color:var(--cross)"></i>crossed pass</span>
+  <span><i style="border-color:var(--self);border-top-style:dotted"></i>self</span>
+  <span>Drag to turn the view, double-click to reset, space to pause.</span>
+</div>
+<div class="readout" id="readout"></div>
+<div class="str" id="str"></div>
+<p style="font-size:14px;color:var(--muted)">The email gives a "straight" string and a "crossing" string. They are not two versions of the pattern: they are the two halves of the same one, the straight thrower's part and the crossing thrower's part, so both always play together. The toggle picks whose part you follow: that juggler's throws stay bright, their string is shown above, and their current line is marked in the table below. Speed is a share of a normal passing tempo (2.6 throws a second each).</p>
+
+<section>
+<h2>What "pass pass self pass self" means here</h2>
+<p>Both jugglers throw on every beat, at the same moment, and both count the same five beats: <b>pass, pass, self, pass, self</b>. That is three passes in every five throws. Every throw is a single. Selves cross the body (right to left, left to right), like a cascade throw.</p>
+<p>The twist is the hands. In a normal pattern your hands simply alternate. Here they don't: on line 1 your right hand throws three times in a row. Each hand catches straight after it throws and then holds that club until its next turn, so a hand that sits out a few beats just waits with one club in it. Because five is odd and the hands don't alternate, the hand order only comes back around after eight sets of five. Those eight sets are the table below.</p>
+<p>One of you throws every pass <b>straight</b> (your right to their left, your left to their right). The other throws every pass <b>crossed</b> (your right to their right, your left to their left). In Drew's email that is Graham on straights and Nick on crosses.</p>
+</section>
+
+<section>
+<h2>The hand sequence, in sets of 5</h2>
+<p>Read each line left to right, one throw per beat, in the rhythm pass, pass, self, pass, self (orange = pass, blue = self). Both of you use this same list, but the crossing thrower runs <b>two lines behind</b> the straight thrower. During the animation the orange bar marks Graham's current line and the teal bar marks Nick's.</p>
+<div class="tablewrap">
+<table id="lines">
+  <thead><tr><th>Line</th><th>Hands (p p s p s)</th><th>Note</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+<p><b>Getting in:</b> the notes in the email say Nick starts throwing crosses on line 6 and Graham starts throwing straights on line 8. Those two happen at the same moment: Graham starts reading at line 8 while Nick starts at line 6, and from then on you each just keep going down the list (after 8 comes 1 again). The animation starts at exactly that point.</p>
+</section>
+
+<section>
+<h2>Reading the notation</h2>
+<p>The full pattern is written one string per juggler, two characters per throw:</p>
+<ul>
+  <li><code>R</code> or <code>L</code>: the hand that throws.</li>
+  <li><code>p</code>: a pass to your partner. <code>s</code>: a self to your own other hand.</li>
+</ul>
+<p>So <code>RpRpRsLpLs</code> is line 1 (RRRLL) with the rhythm written in: right passes, right passes, right selfs, left passes, left selfs. Graham's straight part is lines 1 to 8 in order. Nick's crossing part is the same eight lines starting at line 7, which is the "two lines behind" from the table:</p>
+<p class="str" id="strG"></p>
+<p class="str" id="strN"></p>
+<p>In siteswap terms, every self is a <code>3</code> and every pass is a <code>3p</code> (Drew writes the crossed ones as <code>3xp</code>; the <code>x</code> flips which of your partner's hands it lands in). Here a "3" means a single: the club is caught by the hand that throws two beats after you, just after that hand lets go of its own club. Count the clubs that way and you get two in the air and two in the hands for each juggler, eight in total.</p>
+<p>The animation is built straight from those two strings, and a small check (<code>scripts/check-jims-8-club.mjs</code> in the site's repo) confirms that the throws it shows, beat by beat, spell out both strings exactly; that every self crosses; that every one of Graham's passes is straight and every one of Nick's is crossed; and that there are always exactly eight clubs with never more than one in a hand.</p>
+</section>
+
+<section>
+<h2>Credit</h2>
+<p>This pattern was worked out by <b>Drew Young</b>, who sent it on 20 July 2025. His method: draw the pattern as a causal graph (which throw has to happen to empty the hand that catches each club), split it into throws and catches for both jugglers, and track which hand is at each point as you go round. Doing that for all 40 beats is what gives the eight lines above and shows which juggler has to cross and which has to go straight for every catch to land in a free hand. Thanks, Drew.</p>
+</section>
+
+<footer>
+  <b style="color:var(--ink)">More juggling</b>
+  <div class="more">
+    <a href="/juggling">Juggling</a>
+    <a href="/juggling/extra-club-patterns">Extra-club passing patterns</a>
+    <a href="/juggling/13-club-feed">13-club feed</a>
+    <a href="/juggling/vr">The ideal pattern in VR</a>
+    <a href="/">grahampaasch.com</a>
+  </div>
+</footer>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  const S = window.Jims8;
+  const NOTES = { 6: 'Nick starts throwing crosses here', 8: 'Graham starts throwing straights here' };
+  const KIND = 'ppsps';
+
+  // ---- table + strings ----
+  const tbody = document.querySelector('#lines tbody');
+  S.LINES.forEach((l, k) => {
+    const tr = document.createElement('tr'); tr.id = 'line' + (k + 1);
+    tr.innerHTML = `<td><b>${k + 1}</b></td><td class="hands">${[...l].map((h, i) => `<span class="${KIND[i]}">${h}${KIND[i]}</span>`).join('')}</td><td>${NOTES[k + 1] ? NOTES[k + 1] + ' ' : ''}<span class="who g"></span> <span class="who n"></span></td>`;
+    tbody.appendChild(tr);
+  });
+  const spell = (s) => s.match(/.{10}/g).map((set) => `<span class="set">${set}</span>`).join('');
+  document.getElementById('strG').innerHTML = '<b style="color:var(--g)">Straight (Graham):</b> ' + spell(S.STRAIGHT);
+  document.getElementById('strN').innerHTML = '<b style="color:var(--n)">Crossing (Nick):</b> ' + spell(S.CROSSING);
+
+  // ---- canvas + camera ----
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const COLORS = ['#ff5c8a', '#ff9f43', '#ffd84d', '#9be15d', '#2fd6c3', '#4cb8ff', '#8f7bff', '#f2f2f2'];
+  const JCOL = { G: '#ffb86b', N: '#4fd6c3' };
+  const TR = { straight: '255,159,67', cross: '255,92,138', self: '127,179,255' };
+  let W = 0, H = 0, DPR = 1;
+  function resize() { DPR = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; }
+  addEventListener('resize', resize); resize();
+  const DEF = { yaw: -1.15, pitch: 0.18, dist: 6.2 };
+  const cam = { ...DEF }, target = [1.4, 1.35, 0];
+  const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm3 = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  let basis;
+  function updateCam() {
+    const cp = Math.cos(cam.pitch);
+    const eye = [target[0] - cam.dist * cp * Math.cos(cam.yaw), target[1] + cam.dist * Math.sin(cam.pitch), target[2] - cam.dist * cp * Math.sin(cam.yaw)];
+    const f = norm3(sub3(target, eye)), r = norm3(cross3(f, [0, 1, 0]));
+    basis = { eye, f, r, u: cross3(r, f) };
+  }
+  function proj(p) {
+    const d = sub3(p, basis.eye), z = Math.max(dot3(d, basis.f), 0.1), F = Math.min(W, H * 1.6) * 0.9;
+    return { x: W / 2 + F * dot3(d, basis.r) / z, y: H * 0.55 - F * dot3(d, basis.u) / z, s: F / z, z };
+  }
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => { if (!drag) return; cam.yaw = drag.yaw - (e.clientX - drag.x) * 0.006; cam.pitch = Math.max(0.0, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.005)); });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('dblclick', () => Object.assign(cam, DEF));
+
+  // ---- controls ----
+  let T = 34.9;               // start where the email says: Graham on line 8, Nick on line 6
+  let playing = true, speed = 0.5, follow = 'G';
+  const playBtn = document.getElementById('play');
+  const setPlaying = (p) => { playing = p; playBtn.textContent = p ? 'Pause' : 'Play'; };
+  playBtn.onclick = () => setPlaying(!playing);
+  const step = (d) => { setPlaying(false); T = Math.round(T) + d + 0.001; };
+  document.getElementById('back').onclick = () => step(-1);
+  document.getElementById('fwd').onclick = () => step(1);
+  const sp = document.getElementById('speed'), spv = document.getElementById('speedVal');
+  sp.oninput = () => { speed = +sp.value; spv.textContent = Math.round(speed * 100) + '%'; };
+  const fG = document.getElementById('fG'), fN = document.getElementById('fN');
+  const setFollow = (j) => { follow = j; fG.setAttribute('aria-pressed', j === 'G'); fN.setAttribute('aria-pressed', j === 'N'); };
+  fG.onclick = () => setFollow('G'); fN.onclick = () => setFollow('N');
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setPlaying(!playing); } });
+
+  // ---- drawing ----
+  function line3(a, b, color, width, dash) {
+    const p = proj(a), q = proj(b);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function shadow(p, r, a) {
+    const c = proj([p[0], 0, p[2]]);
+    ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(c.x, c.y, r * c.s, r * c.s * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawFloor() {
+    for (let i = -4; i <= 4; i++) line3([-1.5, 0, i * 0.5], [4.3, 0, i * 0.5], 'rgba(120,140,170,0.10)', 1);
+    for (let i = -3; i <= 8; i++) line3([i * 0.5 - 0.1, 0, -2], [i * 0.5 - 0.1, 0, 2], 'rgba(120,140,170,0.10)', 1);
+  }
+  function drawJuggler(j) {
+    const L = (r, f, y) => S.local(j, r, f, y), col = JCOL[j];
+    shadow(S.JUGGLERS[j].pos, 0.35, 0.35);
+    const hip = L(0, 0, 0.95), neck = L(0, 0.02, 1.45), w = proj(hip).s / 100;
+    line3(L(-0.13, 0, 0), hip, col, 5 * w); line3(L(0.13, 0, 0), hip, col, 5 * w); line3(hip, neck, col, 7 * w);
+    const head = proj(L(0, 0.03, 1.62));
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(head.x, head.y, 0.11 * head.s, 0, Math.PI * 2); ctx.fill();
+    for (const h of ['R', 'L']) {
+      const s = h === 'R' ? 1 : -1, sh = L(s * 0.2, 0, 1.42), el = L(s * 0.25, 0.08, 1.08), hs = S.handState(j + h, T);
+      line3(sh, el, col, 4 * w); line3(el, hs.pos, col, 3.5 * w);
+      const hp = proj(hs.pos);
+      ctx.fillStyle = h === 'R' ? '#ffffff' : col; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(hp.x, hp.y, 0.045 * hp.s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const lp = proj(L(s * 0.5, 0.25, 0.8));
+      ctx.fillStyle = 'rgba(200,210,225,0.55)'; ctx.font = `600 ${Math.max(11, 0.12 * lp.s)}px system-ui,sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(h, lp.x, lp.y);
+    }
+    const lab = proj(L(0, -0.3, 2.35));
+    ctx.fillStyle = col; ctx.font = `700 ${Math.max(14, 0.18 * lab.s)}px system-ui,sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`${S.JNAMES[j]} · line ${S.lineOf(j, T)}`, lab.x, lab.y);
+  }
+  function drawClub(c, dim) {
+    const col = COLORS[c.id % COLORS.length], a = c.axis, P = (s) => [c.pos[0] + a[0] * s, c.pos[1] + a[1] * s, c.pos[2] + a[2] * s];
+    const pc = proj(c.pos);
+    ctx.globalAlpha = dim ? 0.55 : 1; ctx.lineCap = 'round';
+    line3(P(-0.24), P(0.02), col, Math.max(1.5, 0.028 * pc.s));
+    line3(P(0.02), P(0.24), col, Math.max(3, 0.075 * pc.s));
+    ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+  }
+  function drawTrail(c, dim) {
+    if (!c.flying) return;
+    const th = c.th, t0 = th.t + S.PERIOD * c.k, pts = [];
+    for (let i = 0; i <= 14; i++) { const tt = T - i * 0.07; if (tt < t0) break; pts.push(proj(S.flight(th, c.k, tt).pos)); }
+    if (pts.length < 2) return;
+    const a = dim ? 0.2 : 0.85;
+    ctx.strokeStyle = `rgba(${TR[th.kind]},${a})`; ctx.lineWidth = th.pass ? 3 : 2; ctx.setLineDash(th.pass ? [] : [2, 5]);
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]);
+    if (!dim && c.u < 0.45) {
+      ctx.fillStyle = `rgba(${TR[th.kind]},1)`; ctx.font = '600 12px ui-monospace,Menlo,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(th.pass ? `${th.h}→${th.rh} ${th.kind}` : `${th.h}→${th.rh} self`, pts[0].x + 10, pts[0].y - 8);
+    }
+  }
+
+  const readout = document.getElementById('readout'), strEl = document.getElementById('str');
+  let lastKey = '';
+  function hud() {
+    const b = ((Math.floor(T) % S.PERIOD) + S.PERIOD) % S.PERIOD;
+    const key = b + follow;
+    if (key === lastKey) return; lastKey = key;
+    const th = { G: S.at('G', b), N: S.at('N', b) };
+    const desc = (x) => `${x.h} ${x.pass ? (x.kind === 'straight' ? 'passes straight' : 'passes crossed') : 'selfs'}`;
+    readout.innerHTML = `Beat <b class="num">${b + 1}</b> of 40 (${KIND[b % 5] === 'p' ? 'pass' : 'self'}, count ${b % 5 + 1} of 5) · ` +
+      `<span style="color:var(--g)">Graham line ${S.lineOf('G', b)}: ${desc(th.G)}</span> · <span style="color:var(--n)">Nick line ${S.lineOf('N', b)}: ${desc(th.N)}</span>`;
+    const s = follow === 'G' ? S.STRAIGHT : S.CROSSING;
+    let html = `<b style="color:var(--${follow === 'G' ? 'g' : 'n'})">${follow === 'G' ? 'Straight' : 'Crossing'} part:</b> `;
+    for (let i = 0; i < S.PERIOD; i++) {
+      const t = s.slice(2 * i, 2 * i + 2);
+      html += (i % 5 === 0 ? '<span class="set">' : '') + (i === b ? `<span class="now">${t}</span>` : t) + (i % 5 === 4 ? '</span>' : '');
+    }
+    strEl.innerHTML = html;
+    document.querySelectorAll('#lines tr').forEach((tr) => tr.classList.remove('g-on', 'n-on'));
+    document.getElementById('line' + S.lineOf('G', b)).classList.add('g-on');
+    document.getElementById('line' + S.lineOf('N', b)).classList.add('n-on');
+    document.querySelectorAll('#lines .who.g').forEach((e) => (e.textContent = ''));
+    document.querySelectorAll('#lines .who.n').forEach((e) => (e.textContent = ''));
+    document.querySelector(`#line${S.lineOf('G', b)} .who.g`).textContent = '◀ Graham';
+    document.querySelector(`#line${S.lineOf('N', b)} .who.n`).textContent = '◀ Nick';
+  }
+
+  function render() {
+    updateCam();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const g = ctx.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.5, Math.max(W, H) * 0.8);
+    g.addColorStop(0, '#141a26'); g.addColorStop(1, '#07090d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawFloor();
+    const clubs = S.clubsAt(T);
+    for (const c of clubs) if (c.flying) shadow(c.pos, 0.07, 0.25);
+    const items = [];
+    for (const j of ['G', 'N']) items.push({ z: proj(S.local(j, 0, 0, 1.2)).z, draw: () => drawJuggler(j) });
+    for (const c of clubs) {
+      const dim = c.flying && c.th.j !== follow;
+      items.push({ z: proj(c.pos).z - (c.flying ? 0 : 0.3), draw: () => { drawTrail(c, dim); drawClub(c, dim); } });
+    }
+    items.sort((a, b) => b.z - a.z).forEach((it) => it.draw());
+    hud();
+  }
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (playing) T += dt * speed * S.BEATS_PER_SECOND;
+    if (T > 1e6) T -= S.PERIOD * S.superCycles * 1000;
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (S.problems.length) console.warn('Jims8 problems:', S.problems);
+})();
+</script>
+</body>
+</html>
