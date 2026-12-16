@@ -10091,6 +10091,36 @@ const PERSONAL_SOURCE_PATTERNS: Pattern[] = [
       },
     },
   },
+  {
+    id: '7_club_jim_s_bookends',
+    name: "7 Club Jim's Bookends",
+    difficulty: 'Advanced',
+    difficultyProvenance: { confidence: 'curated', source: 'maintainer', note: 'Synchronous Jim\'s with hurries on both sides; one juggler on singles, the other on doubles.' },
+    requiredJugglers: 2,
+    numJugglers: 2,
+    numObjects: 7,
+    props: ['clubs'],
+    description: "Two jugglers, seven clubs, synchronous pass-pass-self-pass-self Jim's: A passes singles crossed with double selves (3p 3p 4 3p 4), B passes doubles straight with single selves (4p 4p 3 4p 3); hands R R L L L vs R R R L L. Worked out by Graham Paasch with his AI assistant (Dec 2026), inspired by Drew Young's 8-club Jim's.",
+    tags: ['passing', 'bookends', 'doubles', 'source:graham_paasch'],
+    prerequisites: [],
+    patternType: 'passing',
+    rhythm: 'pass pass self pass self',
+    timing: 'sync',
+    aliases: ["Jim's 7-club bookends", "7-club Jim's", 'pass pass self pass self (7 clubs)'],
+    derived: {
+      numJugglers: 2,
+      jugglersProvenance: 'grahampaasch.com/juggling/jims-7-club (Dec 2026)',
+      numClubs: 7,
+      clubsProvenance: 'grahampaasch.com/juggling/jims-7-club (Dec 2026)',
+      syncPair: ['3p3p43p4', '4p4p34p3'],
+      notationSource: 'grahampaasch.com/juggling/jims-7-club',
+      sourcePage: {
+        href: '/juggling/jims-7-club',
+        label: 'Animation, hand sequences and Juggling Lab notation',
+        attribution: 'Worked out by Graham Paasch with his AI assistant (Dec 2026)',
+      },
+    },
+  },
 ];
 
 PATTERN_LIBRARY.push(...FUNKY_ORBIT_PATTERNS, ...PERSONAL_SOURCE_PATTERNS);

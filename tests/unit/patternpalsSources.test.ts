@@ -69,4 +69,12 @@ describe('Project Funky Orbit and personal sources', () => {
     expect(getExternalLinks(jims).find((l) => l.provider === 'source-page')?.href).toBe('/juggling/jims-8-club');
     expect(getPatternSources(jims).sources.map((b) => b.title)).toEqual(['Drew Young (2025)']);
   });
+
+  test("the 7-club Jim's bookends links to its page and validates as a 7-club sync pair", () => {
+    const jims7 = getPatternById('7_club_jim_s_bookends')!;
+    expect(getPatternObjectCount(jims7)).toBe(7);
+    expect(getExternalLinks(jims7).find((l) => l.provider === 'source-page')?.href).toBe('/juggling/jims-7-club');
+    expect(getPatternSources(jims7).sources.map((b) => b.title)).toEqual(['Graham Paasch (2026)']);
+    expect(validateSyncPair(...jims7.derived!.syncPair!)?.clubs).toBe(7);
+  });
 });

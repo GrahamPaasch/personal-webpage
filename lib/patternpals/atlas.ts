@@ -130,6 +130,11 @@ export const PATTERN_BOOKS: PatternBook[] = [
     title: 'Drew Young (2025)',
     file: '/juggling/jims-8-club',
   },
+  {
+    tag: 'source:graham_paasch',
+    title: 'Graham Paasch (2026)',
+    file: '/juggling/jims-7-club',
+  },
 ];
 
 /** Book PDFs download; web sources (Funky Orbit, pattern pages) just open. */
