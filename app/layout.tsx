@@ -1,50 +1,55 @@
 ﻿import './globals.css';
 import Link from 'next/link';
-import {
-  DM_Mono,
-  EB_Garamond,
-  Inter,
-  JetBrains_Mono,
-  Playfair_Display,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import FullScreenChat from '@/app/components/FullScreenChat';
 import MobileNav from '@/app/components/MobileNav';
 import EasterEgg from '@/app/components/EasterEgg';
 import BackToTop from '@/app/components/BackToTop';
 
-const inter = Inter({
-  subsets: ['latin'],
+// Fonts are self-hosted (latin subset, from Google Fonts; SIL OFL, licences in
+// app/fonts/). next/font/google downloads them during `next build`, and Google
+// sometimes answers with `fonts.gstatic.com/l/font?kit=...&skey=...` URLs that
+// Turbopack cannot parse ("next/font/google queries have exactly one entry"),
+// which failed production builds at random. Local files make the build
+// independent of the network.
+const inter = localFont({
+  src: './fonts/inter-latin-var.woff2',
+  weight: '400 700',
   display: 'swap',
   variable: '--font-voice-unified',
-  weight: ['400', '500', '600', '700'],
+  fallback: ['system-ui', 'sans-serif'],
 });
 
-const playfairDisplay = Playfair_Display({
-  subsets: ['latin'],
+const playfairDisplay = localFont({
+  src: './fonts/playfair-display-latin-var.woff2',
+  weight: '400 700',
   display: 'swap',
   variable: '--font-voice-human',
-  weight: ['400', '700'],
+  fallback: ['Georgia', 'serif'],
 });
 
-const ebGaramond = EB_Garamond({
-  subsets: ['latin'],
+const ebGaramond = localFont({
+  src: './fonts/eb-garamond-latin-var.woff2',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-voice-human-text',
-  weight: ['400', '600'],
+  fallback: ['Georgia', 'serif'],
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetBrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin-var.woff2',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-voice-ai-mono',
-  weight: ['400', '500', '600'],
+  fallback: ['ui-monospace', 'monospace'],
 });
 
-const dmMono = DM_Mono({
-  subsets: ['latin'],
+const dmMono = localFont({
+  src: './fonts/dm-mono-latin-400.woff2',
+  weight: '400',
   display: 'swap',
   variable: '--font-voice-dm',
-  weight: ['400'],
+  fallback: ['ui-monospace', 'monospace'],
 });
 
 export const metadata = {
