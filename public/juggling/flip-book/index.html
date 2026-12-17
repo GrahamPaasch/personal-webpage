@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1017'/%3E%3Cg stroke-linecap='round'%3E%3Cline x1='9' y1='24' x2='14' y2='9' stroke='%23ff9f43' stroke-width='3'/%3E%3Cline x1='23' y1='24' x2='18' y2='9' stroke='%232fd6c3' stroke-width='3'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='3.4' fill='%23ff9f43'/%3E%3Ccircle cx='18' cy='8' r='3.4' fill='%232fd6c3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A five-ball flip book for my nephew</title>
+<meta name="description" content="A Christmas gift made in an afternoon: 45 seconds of five-ball juggling turned into a printed, hand-cut flip book, with an AI assistant doing the frame work.">
+<meta property="og:title" content="A five-ball flip book for my nephew">
+<meta property="og:description" content="From a 45-second juggling clip to a hand-cut flip book in one afternoon.">
+<meta property="og:image" content="https://www.grahampaasch.com/juggling/flip-book/poster-flip.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFF2EF;--surface:#FFFFFF;--ink:#1B2629;--body:#46555A;--muted:#5D6B6F;--line:#D2D9D6;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10171A;--surface:#162025;--ink:#E3E9E7;--body:#AAB6B8;--muted:#95A3A6;--line:#25333A}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1{font-stretch:120%;font-weight:780;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px}
+h2{font-stretch:115%;font-weight:720;font-size:clamp(20px,3.2vw,26px);margin:0 0 10px}
+p,li{color:var(--body);max-width:68ch}
+b{color:var(--ink)}
+.lede{font-size:19px}
+section{padding:28px 0 4px;border-top:1px solid var(--line);margin-top:28px}
+video,img{display:block;max-width:100%;border-radius:10px;border:1px solid var(--line);background:#000}
+img{background:#fff}
+.cap{font-size:14px;color:var(--muted);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+ol li{margin:6px 0}
+a{color:inherit}
+.back{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body><div class="wrap">
+<p class="back"><a href="/juggling">← Juggling</a></p>
+<h1>A five-ball flip book for my nephew</h1>
+<p class="lede">My nephew is six. For Christmas I wanted to give him something nobody else could: a little book where, when you riffle the pages with your thumb, his uncle juggles five balls. I made it in one afternoon, with my AI assistant doing the tedious frame work.</p>
+
+<video src="flipping.mp4" poster="poster-flip.jpg" controls playsinline muted loop></video>
+<p class="cap">The finished book: 45 hand-cut cards, bound with duct tape.</p>
+
+<section>
+<h2>How it was made</h2>
+<ol>
+<li><b>Film.</b> I set the camcorder on a tripod and juggled a five-ball cascade for about 45 seconds against a plain wall.</li>
+<li><b>Pick the frames.</b> My assistant scanned the clip, picked the steadiest three seconds of the run, and pulled 45 frames from it at 15 frames a second. That's about the rate at which a thumb riffles pages.</li>
+<li><b>Make the balls readable on paper.</b> White balls on a beige wall disappear in black-and-white print. So it found every ball in every frame, drew each one as a bold black dot, and faded the rest of the picture to a light gray. A ceiling fixture kept fooling it into thinking it was a sixth ball, so it learned to ignore that corner.</li>
+<li><b>Lay it out for printing.</b> Six letter-size sheets with eight cards each. Every card has a one-inch numbered strip on the left for binding, and there are dashed lines to cut along. The first card is a cover.</li>
+<li><b>Print, cut, bind.</b> I printed on card stock, cut all 45 frames out with scissors (one Shostakovich suite's worth of cutting), stacked them in order, and taped the spine.</li>
+</ol>
+</section>
+
+<section>
+<h2>From video to paper</h2>
+<div class="two">
+<div><video src="source-clip.mp4" controls playsinline muted loop></video><p class="cap">The raw footage.</p></div>
+<div><video src="animation.mp4" autoplay playsinline muted loop></video><p class="cap">The 45 frames as they flip.</p></div>
+</div>
+<p style="margin-top:18px"><img src="before-after.png" alt="One frame before and after: the photo, and the same frame faded with the balls drawn as black dots"></p>
+<p class="cap">One frame, before and after. On paper the dots are what your eye follows.</p>
+<p style="margin-top:18px"><img src="print-sheet.png" alt="The first printed sheet: a cover card and seven numbered frames with dashed cut lines" style="max-width:420px"></p>
+<p class="cap">Sheet 1 of 6, ready to cut.</p>
+</section>
+
+<section>
+<h2>Why I like this</h2>
+<p>The AI never touched the parts that make it a gift. I did the juggling, the cutting and the binding, and I'll be there to hand it over. What it took off my plate was the frame-by-frame grind that used to make a custom flip book a weekend project. It turned into an afternoon project.</p>
+</section>
+</div></body></html>
