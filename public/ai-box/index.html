@@ -55,6 +55,26 @@ li{margin:4px 0}
 <li>Check eBay <em>sold</em> listings, not asking prices.</li>
 </ul>
 
+<h2>What it can run</h2>
+<p>Rough estimates for 512 GB RAM + 24 GB 3090 with MoE offload, not benchmarks.</p>
+<table>
+<tr><th>Model class</th><th>Quant / size</th><th>Generation</th><th>Practical context</th></tr>
+<tr><td>DeepSeek-class, ~670–760B total / ~37B active</td><td>Q4, ~380–440 GB</td><td class="p">~6–10 tok/s</td><td>64–128K (MLA keeps the KV cache small)</td></tr>
+<tr><td>Kimi-class, ~1T total / ~32B active</td><td>Q2–Q3, ~350–450 GB</td><td class="p">~6–9 tok/s</td><td>64–128K (MLA)</td></tr>
+<tr><td>GLM-class, ~355B / ~32B active</td><td>Q4–Q6, ~200–270 GB</td><td class="p">~8–12 tok/s</td><td>32–128K</td></tr>
+<tr><td>Qwen-class, ~235B / ~22B active</td><td>Q6–Q8, ~190–250 GB</td><td class="p">~10–15 tok/s</td><td>32–128K</td></tr>
+<tr><td>Small MoE, ~30–35B / ~3B active</td><td>Q8, fully on the 3090</td><td class="p">~80–120 tok/s</td><td>32–64K</td></tr>
+</table>
+
+<h2>What else to consider</h2>
+<ul>
+<li><strong>Prompt reading (prefill) is the real bottleneck.</strong> Expect roughly 50–150 tok/s on the big models, so a 100K-token prompt takes about 10–30 minutes before the first word comes back. That's fine for chat but painful for agentic coding, which re-reads big contexts. Prompt caching helps a lot.</li>
+<li><strong>Quality:</strong> the best open models are strong but behind frontier closed models like Opus. Use the box for privacy, uncensored, or always-available work, and keep the API for the hardest jobs.</li>
+<li><strong>Power and noise:</strong> about 150 W idle and 450–600 W under load. Server boards are loud unless you swap in quiet fans.</li>
+<li><strong>Second GPU later:</strong> a second 3090 doubles the VRAM for KV cache and speeds up prefill. The PSU and case should leave room for it.</li>
+<li><strong>Software:</strong> llama.cpp / ik_llama.cpp (good CPU+GPU MoE offload), or ktransformers. Set NUMA and memory interleave in the BIOS; one socket keeps it simple.</li>
+</ul>
+
 <h2>Sources</h2>
 <ul>
 <li><a href="https://dimmsum.com/ddr4/64gb-3200-rdimm">dimmsum.com: 64GB DDR4-3200 RDIMM price tracker</a></li>
