@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local AI Box: Build Plan</title>
+<link rel="icon" href="/favicon.ico">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0f1218;--card:#171c25;--ink:#e6e9ef;--mute:#9aa3b2;--line:#2a3140;--acc:#6cc4a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+main{max-width:820px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(28px,5vw,40px);margin:0 0 .2em;color:var(--acc)}
+.lede{color:var(--mute);margin:0 0 24px}
+h2{font-size:20px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.p{white-space:nowrap;color:var(--acc)}
+.total{font-size:20px;font-weight:700;margin:16px 0}
+a{color:var(--acc)}
+li{margin:4px 0}
+</style>
+</head>
+<body><main>
+<h1>Local AI Box: Build Plan</h1>
+<p class="lede">Used AMD EPYC Milan (DDR4, 8 memory channels) + RTX 3090, for big mixture-of-experts models. Drafted Dec 17, 2026.</p>
+
+<h2>Parts</h2>
+<table>
+<tr><th>Part</th><th>Pick</th><th>Est. used price</th></tr>
+<tr><td>Motherboard</td><td>Supermicro H12SSL-i, or Gigabyte MZ32-AR0 / Tyan S8030 (SP3, 8 DIMM slots, PCIe 4)</td><td class="p">$500–750</td></tr>
+<tr><td>CPU</td><td>EPYC 7003 "Milan", 32-core with all 8 CCDs (e.g. 7543 or 7513). Avoid low-CCD parts like the 7313; they can't use the full memory bandwidth.</td><td class="p">$400–900</td></tr>
+<tr><td>RAM</td><td>8 × 64 GB DDR4-3200 RDIMM = 512 GB, one stick per channel</td><td class="p">$2,800–4,000</td></tr>
+<tr><td>GPU</td><td>RTX 3090 (already owned)</td><td class="p">$0</td></tr>
+<tr><td>PSU</td><td>1200 W Gold/Platinum</td><td class="p">~$200</td></tr>
+<tr><td>Cooler</td><td>SP3 tower cooler (Noctua NH-U14S TR4-SP3)</td><td class="p">~$100</td></tr>
+<tr><td>Case</td><td>Full tower, E-ATX / SSI-EEB friendly</td><td class="p">~$150</td></tr>
+<tr><td>Storage</td><td>2–4 TB NVMe for model files</td><td class="p">$200–400</td></tr>
+<tr><td>UPS</td><td>Line-interactive, ~1500 VA</td><td class="p">~$200</td></tr>
+</table>
+<p class="total">Total: about $4,500–6,500 at 512 GB</p>
+
+<h2>Why 512 GB, not 1 TB</h2>
+<p>These boards have 8 slots. 1 TB means 128 GB sticks (much pricier per GB) or a 16-slot board running two sticks per channel (slower). 512 GB fits roughly 400B-class MoE models at Q4, or bigger ones at lower quants. Upgrade path: swap to 8 × 128 GB later if prices fall.</p>
+
+<h2>Expected speed</h2>
+<p>About 150–200 GB/s memory bandwidth. With the 3090 holding the attention and shared layers (llama.cpp, ik_llama, or ktransformers-style offload), MoE models with 20–40B active parameters should generate roughly 5–15 tokens/s. That's an estimate, not a measurement.</p>
+
+<h2>Timing</h2>
+<ul>
+<li>Buy as late as is safe. RAM is the big cost, and it's expected to get cheaper through 2027–28 as new fab capacity comes online.</li>
+<li>Zen 6 EPYC launched in Nov 2026, which may push used Milan prices down.</li>
+<li>Check eBay <em>sold</em> listings, not asking prices.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://dimmsum.com/ddr4/64gb-3200-rdimm">dimmsum.com: 64GB DDR4-3200 RDIMM price tracker</a></li>
+<li><a href="https://www.sellusedram.com/sell/server-ram/64gb-ddr4-3200-rdimm/">sellusedram.com: buyback index</a></li>
+<li><a href="https://www.ebay.com/sch/i.html?_nkw=ddr4+rdimm+3200+64gb">eBay: 64GB DDR4 RDIMM listings</a></li>
+<li><a href="https://www.ebay.com/sch/i.html?_nkw=epyc+7003+motherboard&amp;_sop=12">eBay: EPYC 7003 motherboards</a></li>
+<li><a href="https://www.ebay.com/shop/epyc-7003?_nkw=epyc+7003">eBay: EPYC 7003 CPUs</a></li>
+<li><a href="https://electronics.alibaba.com/buyingguides/used-amd-epyc-server-buying-guide-2026">Used AMD EPYC server buying guide 2026</a></li>
+</ul>
+</main></body></html>

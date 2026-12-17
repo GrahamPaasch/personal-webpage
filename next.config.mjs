@@ -17,6 +17,7 @@ const STATIC_APP_DIRS = [
   'breathing',
   'cadence',
   'christmas-list',
+  'ai-box',
   'exercise',
   'overview',
   'cascade',
