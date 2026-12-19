@@ -18,7 +18,7 @@ a.go{background:var(--acc);color:#1a130c;font-weight:700;border:0}
 .piece{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid #2c241c}
 .piece:last-child{border:0}.piece b{font-size:1.05rem}.piece small{display:block;color:var(--mute)}
 .big{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.tools{grid-template-columns:1fr}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}@media(max-width:700px){.tools{grid-template-columns:1fr}}
 input[type=range]{width:100%}
 .beat{display:inline-block;width:22px;height:22px;border-radius:50%;background:#3a2f24;margin-right:6px}.beat.on{background:var(--acc)}.beat.on.acc{background:var(--warn)}
 .count{color:var(--warn);font-weight:700}
@@ -60,6 +60,11 @@ ol.ahead{margin:6px 0 0;padding-left:22px;color:var(--mute)}ol.ahead li.cur{colo
 <input type="range" id="bpm" min="30" max="220" value="40">
 <div class="row" style="margin:6px 0"><button onclick="nudge(-5)">−5</button><button onclick="nudge(-1)">−1</button><button onclick="nudge(1)">+1</button><button onclick="nudge(5)">+5</button><button id="mgo" onclick="toggleM()">▶ Start</button></div>
 <div id="beats"></div><small style="color:var(--mute)">Set to 40 for spinning sound.</small></div>
+<div class="card"><h3 style="margin:0 0 6px">🎯 Tuner</h3>
+<div class="row" style="margin-bottom:6px"><span style="color:var(--mute)">Drone:</span><button class="dr" data-f="440" onclick="drone(this)">A 440</button><button class="dr" data-f="293.66" onclick="drone(this)">D</button><button class="dr" data-f="196" onclick="drone(this)">G</button><button class="dr" data-f="130.81" onclick="drone(this)">C</button></div>
+<div class="row"><button id="tunego" onclick="toggleTuner()">🎤 Listen</button><span class="big" id="tnote">--</span><span id="tcents" style="color:var(--mute)"></span></div>
+<div style="position:relative;height:14px;background:#2d251d;border-radius:7px;margin:8px 0"><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mute)"></div><div id="tneedle" style="position:absolute;top:1px;width:12px;height:12px;border-radius:6px;background:var(--mute);left:calc(50% - 6px);transition:left .08s"></div></div>
+<small style="color:var(--mute)">Tune first: start with the A drone, then check each string with Listen. Green = within 5 cents.</small></div>
 </div>
 
 <h2>🎶 Classical Jams</h2>
@@ -397,6 +402,23 @@ function sched(){const a=ac(),n=+mEl.value;while(next<a.currentTime+0.12){const 
 const ms=(next-a.currentTime)*1000;setTimeout(()=>{document.querySelectorAll('.beat').forEach(e=>e.classList.remove('on','acc'));const e=document.getElementById('b'+b);if(e){e.classList.add('on');if(acc)e.classList.add('acc')}},Math.max(0,ms));
 next+=60/+bpmEl.value;beat++}}
 function toggleM(){mOn=!mOn;document.getElementById('mgo').textContent=mOn?'■ Stop':'▶ Start';if(mOn){ac().resume();next=ac().currentTime+0.05;beat=0;timer=setInterval(sched,25)}else clearInterval(timer)}
+// tuner: string drones (A440 reference) + mic pitch detection
+let dr=null,drBtn=null;
+function drone(b){const a=ac();a.resume();if(dr){const d=dr;d.g.gain.setTargetAtTime(0,a.currentTime,0.05);setTimeout(()=>d.o.forEach(o=>o.stop()),300);drBtn.textContent=drBtn.textContent.replace('■ ','');const same=drBtn===b;dr=null;drBtn=null;if(same)return}
+const f=+b.dataset.f,g=a.createGain();g.gain.value=0;g.connect(a.destination);const o=[[1,.5],[2,.25],[3,.12],[4,.06]].map(([h,v])=>{const x=a.createOscillator(),y=a.createGain();x.frequency.value=f*h;y.gain.value=v;x.connect(y);y.connect(g);x.start();return x});
+g.gain.setTargetAtTime(0.35,a.currentTime,0.08);dr={o,g};drBtn=b;b.textContent='■ '+b.textContent}
+const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];let tOnT=false,tStream=null,tAn=null,tBuf=null,tRaf=0;
+function detect(buf,sr){let rms=0;for(const x of buf)rms+=x*x;if(Math.sqrt(rms/buf.length)<0.01)return -1;
+const n=buf.length,lo=Math.floor(sr/1100),hi=Math.floor(sr/120),c=new Float32Array(hi+2);for(let l=lo;l<=hi+1;l++){let s=0;for(let i=0;i+l<n;i++)s+=buf[i]*buf[i+l];c[l]=s}
+let best=-1,bv=0;const peak=Math.max(...c.slice(lo));for(let l=lo+1;l<=hi;l++){if(c[l]>c[l-1]&&c[l]>=c[l+1]&&c[l]>0.9*peak){best=l;bv=c[l];break}}
+if(best<0)return -1;const a=c[best-1],b=c[best],d=c[best+1],sh=(a-d)/(2*(a-2*b+d)||1);return sr/(best+sh)}
+function tick(){tAn.getFloatTimeDomainData(tBuf);const f=detect(tBuf,ac().sampleRate),nEl=document.getElementById('tnote'),cEl=document.getElementById('tcents'),nd=document.getElementById('tneedle');
+if(f>0){const m=69+12*Math.log2(f/440),r=Math.round(m),ct=Math.round((m-r)*100),ok=Math.abs(ct)<=5;nEl.textContent=NN[(r%12+12)%12]+(Math.floor(r/12)-1);
+cEl.textContent=(ct>0?'+':'')+ct+'¢ '+(ok?'in tune':ct<0?'flat':'sharp');nd.style.left=`calc(${50+Math.max(-50,Math.min(50,ct))}% - 6px)`;nd.style.background=ok?'#4caf50':'#e0a040'}
+tRaf=requestAnimationFrame(tick)}
+async function toggleTuner(){const b=document.getElementById('tunego');if(tOnT){cancelAnimationFrame(tRaf);tStream.getTracks().forEach(t=>t.stop());tOnT=false;b.textContent='🎤 Listen';return}
+try{tStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){b.textContent='🎤 Mic blocked';return}
+const a=ac();a.resume();tAn=a.createAnalyser();tAn.fftSize=4096;tBuf=new Float32Array(tAn.fftSize);a.createMediaStreamSource(tStream).connect(tAn);tOnT=true;b.textContent='■ Stop listening';tick()}
 // practice timer with exit chime
 let tLen=30*60,tLeft=tLen,tRun=false,tInt,tEnd;
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
