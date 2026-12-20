@@ -17,11 +17,11 @@ The idea that landed: sex is no longer an exciting, fun, pleasurable thing. It's
 
 Part of it is the gap in experience. I haven't had sex in something like ten or fifteen years. The woman I'd be with has very likely had it with her partners dozens or hundreds of times. It feels like playing basketball against Michael Jordan. It's more fun to play someone your own level than to get dominated and humiliated by someone with far more experience.
 
-And behind that is something worse than the skill gap: the feeling that she isn't yours, it's just your turn. When does my turn end? I wanted a long marriage. I'm 41, so fifty years is probably off the table, but forty isn't. That was what I wanted with Alina, and it ended with her having another man's child. Before that, my ex decided one day that she was polyamorous, and that I had to accept it, after she'd already formed strong emotional bonds with two other men. Two times is more than a fluke.
+And behind that is something worse than the skill gap: the feeling that she isn't yours, it's just your turn. When does my turn end? I wanted a long marriage. I'm 41, and I feel like I missed that train. That was what I wanted with Alina, and it ended with her having another man's child. Before that, my ex decided one day that she was polyamorous, and that I had to accept it, after she'd already formed strong emotional bonds with two other men.
 
 ## The pull became a repulsion
 
-There are women I'm interested in, women I already know through the music groups I play in. That's a much better start than a cold swipe. It should excite me. It should be something I can't *not* do.
+There are women I'm interested in, women I already know through the music groups I play in. It should excite me. It should be something I can't *not* do.
 
 Instead it fills me with dread. Part of that is the fear of losing my time and my life to a relationship. But the bigger part is the bomb. If I date someone in one of my bands and anything goes wrong, I could become a controversial figure in that group, the guy people whisper might have committed assault. I would rather not have sex at all than be seen that way.
 
@@ -35,9 +35,7 @@ The messages men are given about how to have sex safely and appropriately don't 
 
 Women aren't wise oracles who always know how they feel about sex in the moment. I think they're often just as confused as men are. Signals get mixed: a no that sounds playful, words that say one thing and a body that says another. The advice treats that ambiguity as the man's problem to solve, alone, perfectly, every time.
 
-Cadence pushed back, and I'll record where we landed, because I think it's honest. When her words say no, that's the answer in that moment, and you stop. Consent doesn't have to mean fireworks. "Enthusiastic" is a confusing word for what it actually means, which is that she really wants to, not that she has to act excited. A quiet, real yes counts. And when both people are unsure, asking out loud is how you find out, instead of guessing for both of you.
-
-I accept that. A no does mean stop and ask. I'm not arguing anyone should cross a no. I'm arguing that the way we talk to men about this leaves them more frightened than informed.
+To be clear: a no does mean stop and ask. I'm not saying men should rape women.
 
 Pressure isn't rape, and I think many people today would disagree with me on that. A flirtatious push and pull is a natural part of sex, and I don't think it's fair to treat that as the problem. [SUGGESTED: name where your line is, e.g. playful back-and-forth that both people are enjoying vs. pressing against real reluctance, so readers know which one you're defending.]
 
@@ -53,4 +51,4 @@ Nobody owes anyone sex to fix that pain, and the two aren't the same weight. But
 
 ## What's left
 
-Some things I think help: better sex toys (today's are primitive, and some are rough on your body), maybe legalized sex work, as in New Zealand, and fishing in ponds where people want something lasting. Mostly, though, I wanted to write down honestly what this feels like from the inside, because I suspect I'm not the only man lying in bed listening to that podcast and thinking: that's me.
+Some things I think help: better sex toys (today's are primitive, and some are rough on your body), maybe legalized sex work, as in New Zealand, and dating women I already know through music. Mostly, though, I wanted to write down honestly what this feels like from the inside, because I suspect I'm not the only man lying in bed listening to that podcast and thinking: that's me.
