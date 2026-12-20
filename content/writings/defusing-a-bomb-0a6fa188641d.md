@@ -29,7 +29,7 @@ Instead it fills me with dread. Part of that is the fear of losing my time and m
 
 Let me be clear about the goal. It isn't to encourage men to push past a no, or to pressure women into sex they don't want. The goal is a way of behaving and communicating that is fair to both people. Right now I think the standard is unfair: the man alone is made responsible for making sure sex is consensual, and if he misses a mixed signal, or doesn't treat a first, unclear no as final, the whole failure is his. I think that standard is too high, and it should be shared.
 
-The biggest problem is the phrase *enthusiastic consent*. Women don't want to act like depraved, sex-hungry sluts, and I think that's what you're asking them to do when you demand enthusiasm. [SUGGESTED: "Women don't want to perform eagerness they don't feel" says the same thing without a word readers will quote against you.]
+The biggest problem is the phrase *enthusiastic consent*. Women don't want to perform eagerness they don't feel, and I think that's what you're asking them to do when you demand enthusiasm. But a woman may still want to have sex without that eagerness. A quiet, real yes is still a yes, and a standard built around enthusiasm has no room for her.
 
 The messages men are given about how to have sex safely and appropriately don't work for me. They're either impossible to carry out in the real world, or they put nearly all the responsibility on the man and almost none on the woman, or they suck all the pleasure, joy and fun out of sex.
 
