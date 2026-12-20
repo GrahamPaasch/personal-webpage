@@ -8,6 +8,8 @@ export type PostMeta = {
   excerpt?: string;
   slug: string;
   readingTime?: number; // minutes
+  /** Unlisted: reachable by exact link only (not on /writings, not in the sitemap, noindex, no comments). */
+  unlisted?: boolean;
 };
 
 const POSTS_DIR = path.join(process.cwd(), 'content', 'writings');
@@ -88,6 +90,7 @@ export function getPost(slug: string): { meta: PostMeta; content: string } | nul
     excerpt: data.excerpt ?? '',
     slug,
     readingTime: calculateReadingTime(content),
+    unlisted: data.unlisted === true,
   };
   return { meta, content };
 }
@@ -97,5 +100,6 @@ export function listPosts(): PostMeta[] {
     .map((slug) => getPost(slug)!)
     .filter(Boolean)
     .map((p) => p!.meta)
+    .filter((m) => !m.unlisted)
     .sort((a, b) => (a.date > b.date ? -1 : 1));
 }

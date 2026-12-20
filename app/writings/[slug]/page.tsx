@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: post.meta.title,
     description: post.meta.excerpt || 'Writing by Graham Paasch',
+    ...(post.meta.unlisted ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -43,7 +44,7 @@ export default async function PostPage({ params }: Props) {
         )}
       </div>
       <div dangerouslySetInnerHTML={{ __html: html }} />
-      <Giscus title={post.meta.title} slug={post.meta.slug} />
+      {!post.meta.unlisted && <Giscus title={post.meta.title} slug={post.meta.slug} />}
     </article>
   );
 }

@@ -89,7 +89,7 @@ export default async function sitemap() {
 
   const posts = listPostSlugs()
     .map((slug) => getPost(slug))
-    .filter(Boolean)
+    .filter((post) => post && !post.meta.unlisted)
     .map((post) => ({
       url: `${BASE}/writings/${post!.meta.slug}`,
       lastModified: post!.meta.date,
