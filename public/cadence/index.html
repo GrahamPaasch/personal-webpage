@@ -42,17 +42,28 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <ul>
 <li><b>End of turn</b> is a 4-second silence detected by a streaming Silero VAD. He chose 4 s on purpose: room to think mid-sentence without being cut off.</li>
 <li><b>Barge-in</b>: if he talks over the reply, the brain's turn is interrupted in-band without losing context. A backchannel filter ignores "mm-hm" and "yeah".</li>
-<li><b>Brain</b>: a warm, long-lived <code>claude -p</code> process in stream-JSON mode (Claude Opus 5.5, high effort). One process per session keeps context across turns.</li>
+<li><b>Brain</b>: a warm, long-lived <code>claude -p</code> process in stream-JSON mode (Claude Opus 5.6). One process per session keeps context across turns.</li>
 <li><b>Replies are chunked by sentence</b> so speech starts before the full answer is written; markdown is stripped so nothing reads "asterisk asterisk."</li>
 <li><b>Mind vs. mouth</b>: the transcript shows tool calls and work in progress; only the conversational reply is spoken.</li>
 <li><b>Voices</b>: several TTS voices, auditioned and rated by Graham. Voice changes are a tool the brain can call.</li>
 <li><b>Fallback</b>: if the GPU sidecar is down, the browser's built-in Web Speech takes over.</li>
 </ul></div>
 
-<h2>2. Why a stenographer's mask</h2>
+<h2>2. Group mode: more than one person in the room <span class="tag live">working</span></h2>
+<p>Most voice assistants assume one person talking to one device. In December 2026 two friends were over, and all three of them talked with Cadence in one conversation. Graham's verdict: "exactly what I envisioned."</p>
+<div class="card"><ul>
+<li><b>It knows who's talking.</b> Each voice is matched against voiceprints, so every line reaches the brain with a speaker label. "Cadence, meet Sam" teaches it a new voice from about 20 seconds of speech. A voice it can't place is labeled a guest, and an unknown voice is never treated as Graham.</li>
+<li><b>It switches on by itself</b> when a second voice joins, and off again when it's just Graham.</li>
+<li><b>It knows when to stay quiet.</b> It answers when someone says its name, or when a line is plainly meant for it. When people are talking to each other, it listens and says nothing.</li>
+<li><b>Anyone can chat; only Graham can authorize.</b> If a guest asks for something that sends, buys, books or changes anything on his accounts, Cadence stops and asks, "Graham, want me to go ahead?" It waits for a yes in his voice. A guest once asked it to email them a recipe, and that's exactly what happened.</li>
+<li><b>It keeps private things private.</b> It won't volunteer his personal topics in front of other people.</li>
+</ul></div>
+<p class="small">Still rough: it has handed out too many guest labels, and the TV once switched group mode on.</p>
+
+<h2>3. Why a stenographer's mask</h2>
 <p>A court-reporter stenomask seals around the mouth, so a microphone inside hears him clearly while people nearby barely hear anything. That makes it possible to talk to an AI in a cafe or a store without broadcasting the conversation. Audio comes back through an earbud. <span class="tag live">working</span></p>
 
-<h2>3. Network topology</h2>
+<h2>4. Network topology</h2>
 <svg viewBox="0 0 820 360" font-family="sans-serif" font-size="13">
 <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#6fb3d2"/></marker></defs>
 <g fill="#171a21" stroke="#3a4150"><rect x="20" y="20" width="170" height="70" rx="10"/><rect x="20" y="140" width="170" height="70" rx="10"/>
@@ -72,7 +83,7 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <li>The phone is controllable too: an <code>adb</code> bridge over the VPN lets Cadence open apps, start navigation, and read the screen.</li>
 </ul></div>
 
-<h2>4. Tools (what the brain can do)</h2>
+<h2>5. Tools (what the brain can do)</h2>
 <table><tr><th>Tool / MCP server</th><th>What it does</th></tr>
 <tr><td>Shell + files</td><td>Full Claude Code toolset on the main box: read, write, run, git, SSH to other machines.</td></tr>
 <tr><td>Browser</td><td>Navigate, click, type, read, and screenshot in a real Chrome. Used for shopping, forms, research.</td></tr>
@@ -86,7 +97,7 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <tr><td>Local fallback model</td><td>An open-weights model served on the 3090 that takes over if the cloud model refuses a benign request. <span class="tag proto">prototype</span></td></tr>
 </table>
 
-<h2>5. Thinking in parallel</h2>
+<h2>6. Thinking in parallel</h2>
 <div class="card"><ul>
 <li><b>Subagents</b>: for anything long, the voice brain spins off a background agent (often a bigger creative model) and keeps talking. It's told when the agent finishes and relays a two-sentence summary.</li>
 <li><b>Detached jobs</b>: renders that take hours run as standalone headless Claude processes with a written brief and a PROGRESS.md, so they survive the chat session ending or a usage limit and can be resumed.</li>
@@ -94,14 +105,14 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <li><b>Safety model</b>: reversible actions run freely and are shown; irreversible or outward-facing ones (sending email, purchases, posting) get a quick spoken confirm.</li>
 </ul></div>
 
-<h2>6. Memory and specs</h2>
+<h2>7. Memory and specs</h2>
 <div class="card"><ul>
 <li><b>Persistent memory</b>: one small markdown file per fact (preferences, project state, decisions, lessons), plus an index loaded into every new session. Memories link to each other and get corrected when they turn out wrong.</li>
 <li><b>Spec-driven development</b>: new ideas start with a "grill-me" interview, one spoken question at a time, until both sides share a design. Only then does it become a numbered spec (28 so far). The specs are the source of truth, and code follows them.</li>
 <li><b>Conversation style is itself a spec</b>, grounded in voice-UX research: spoken attention fades after ~8–10 s, so 1–3 sentences, one question max, lead with the answer, no lists read aloud.</li>
 </ul></div>
 
-<h2>7. Creative pipelines</h2>
+<h2>8. Creative pipelines</h2>
 <h3>String quartets for a live sight-reading night</h3>
 <p>Graham and Cadence compose pieces for Classical Jams Austin, where strong sight-readers play a new piece each night. The flow: talk through the idea → LilyPond engraving → full score + parts PDFs → playability and sight-reading checks → rendered with real orchestral samples (sfizz + VPO on the lab box, never General MIDI) → played back in his ear for a verdict. Several pieces are ready for performance.</p>
 <h3>FilmForge</h3>
@@ -109,7 +120,7 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <h3>Design rules Graham applies to everything</h3>
 <ul><li><b>Voice-first, no buttons</b>: any feature has to work by talking.</li><li><b>Handcuffs test</b>: can Cadence do it on its own, with no human needed to trigger it?</li><li><b>Touch-it test</b>: is it open, ours, and modifiable? Third-party SaaS in the critical path is a liability.</li></ul>
 
-<h2>8. A real afternoon (Oct 10, 2026)</h2>
+<h2>9. A real afternoon (Oct 10, 2026)</h2>
 <div class="card"><ul>
 <li>The printer was out of black ink. Cadence dug through his email, found an unused $50 Walmart gift card, and he picked up the cartridge for free, with $1 left over.</li>
 <li>It logs his daily routine anchors (wake, first contact, meals, sleep) as they come up in conversation. He couldn't remember when he was at Walmart, so it worked the time out from the conversation timestamps.</li>
@@ -119,7 +130,7 @@ svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collap
 <li>And this page, written while he sat with a friend who wanted to know how it all works.</li>
 </ul></div>
 
-<h2>9. Honest status</h2>
-<p>Daily-driver solid: the voice loop, tools, memory, subagents, music pipeline, and co-drive browser. Rough edges: Bluetooth and the phone link are flaky, GPU memory juggling is constant, the film pipeline is mid-upgrade, and the proactive camera coach is parked. It's one person's system, held together by specs, tests, and a lot of conversation.</p>
-<p class="small">Generated by Cadence, Oct 10 2026. <a href="/" style="color:#6fb3d2">&larr; grahampaasch.com</a></p>
+<h2>10. Honest status</h2>
+<p>Daily-driver solid: the voice loop, group mode, tools, memory, subagents, music pipeline, and co-drive browser. Rough edges: Bluetooth and the phone link are flaky, GPU memory juggling is constant, the film pipeline is mid-upgrade, and the proactive camera coach is parked. It's one person's system, held together by specs, tests, and a lot of conversation.</p>
+<p class="small">Generated by Cadence, Oct 10 2026; group mode added Dec 23 2026. <a href="/" style="color:#6fb3d2">&larr; grahampaasch.com</a></p>
 </main></body></html>
