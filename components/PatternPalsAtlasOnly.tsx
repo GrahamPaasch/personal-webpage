@@ -22,6 +22,7 @@ import { analyzeSiteswap, validateSyncPair } from '@/lib/patternpals/siteswap';
 import { getExternalLinks, getProvenance } from '@/lib/patternpals/sources';
 import type { DifficultyBand } from '@/lib/patternpals/difficulty';
 import type { Pattern } from '@/lib/patternpals/types';
+import PatternPalsOffline from '@/components/PatternPalsOffline';
 
 type PatternPalsAtlasOnlyProps = {
   initialPatternId?: string;
@@ -53,6 +54,7 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
   const [randHistory, setRandHistory] = useState<DrawHistoryEntry[]>([]);
   const [randSpinning, setRandSpinning] = useState(false);
   const [reelName, setReelName] = useState<string>('');
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   // Filters (all optional; they narrow what the wheel can land on)
   const [clubsMin, setClubsMin] = useState<number | null>(null);
   const [clubsMax, setClubsMax] = useState<number | null>(null);
@@ -183,6 +185,18 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
     setReelName(pattern.name);
     window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }, []);
+
+  // Offline, the service worker turns /patternpals/patterns/<id> into /patternpals?pattern=<id>.
+  useEffect(() => {
+    if (initialPatternId) return;
+    const linked = getPatternById(new URLSearchParams(window.location.search).get('pattern') ?? '');
+    if (!linked) return;
+    const timer = window.setTimeout(() => {
+      setRandJugglers(Math.min(MAX_GROUP_SIZE, Math.max(2, getPatternJugglerBounds(linked).min)));
+      setRandResult(linked);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialPatternId]);
 
   return (
     <section className="grid patternpals-grid">
@@ -522,8 +536,15 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
                     </div>
                     <a href={`${randExcerpt.bookFile}#page=${randExcerpt.page}`} target="_blank" rel="noreferrer">Open PDF</a>
                   </div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={randExcerpt.image} alt={randExcerpt.alt} loading="lazy" />
+                  {failedImage === randExcerpt.image ? (
+                    <p className="muted">
+                      This diagram isn’t saved on your device.{' '}
+                      <button type="button" className="patternpals-link-button" onClick={() => setFailedImage(null)}>Try again</button>
+                    </p>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={randExcerpt.image} src={randExcerpt.image} alt={randExcerpt.alt} loading="lazy" onError={() => setFailedImage(randExcerpt.image)} />
+                  )}
                 </div>
               ) : randSources.sources.length > 0 ? (
                 <div className="patternpals-inline-sources">
@@ -578,6 +599,8 @@ export default function PatternPalsAtlasOnly({ initialPatternId }: PatternPalsAt
             </div>
           </div>
         ) : null}
+
+        <PatternPalsOffline />
 
         <details className="patternpals-browse">
           <summary>

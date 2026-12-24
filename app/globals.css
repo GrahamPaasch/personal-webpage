@@ -4606,3 +4606,18 @@ details.pt-section > summary > span:first-child::before { content: none; }
 }
 .pt-big-row .button, .pt-plan-actions .button, .pt-preset-list .button, .pt-choice-row .button, .pt-session .button { width: auto; }
 .pt-choice-row .button { flex: 1 1 auto; justify-content: center; }
+
+/* PatternPals: save for offline */
+.patternpals-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+.patternpals-offline progress {
+  width: min(16rem, 60vw);
+}
