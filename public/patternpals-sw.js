@@ -121,8 +121,7 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname === SHELL_URL || url.pathname.startsWith('/patternpals/patterns/')) event.respondWith(handleNavigation(event, url));
   } else if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(handleBuildFile(request));
-  } else if (url.pathname.startsWith(DIAGRAM_PREFIX) && request.cache !== 'reload') {
-    // 'reload' is the bulk download, which stores its own copies.
+  } else if (url.pathname.startsWith(DIAGRAM_PREFIX)) {
     event.respondWith(handleDiagram(event));
   }
 });

@@ -15,28 +15,46 @@ export const getMissingDiagrams = async (cache: Cache): Promise<string[]> => {
   return getDiagramUrls().filter((url) => !saved.has(url));
 };
 
-/** Download diagrams a few at a time. Returns how many could not be saved. */
+/** Written by scripts/patternpals/pack_diagrams.mjs: images are stored back to back in each file. */
+export type DiagramPack = { file: string; images: [url: string, bytes: number][] };
+export const PACK_INDEX_URL = '/patternpals/packs/index.json';
+
+/** Download the packs that hold missing diagrams. Returns how many diagrams could not be saved. */
 export const downloadDiagrams = async (
   cache: Cache,
-  urls: string[],
-  onSaved: () => void,
+  missing: string[],
+  onSaved: (count: number) => void,
   signal: AbortSignal,
-  concurrency = 6,
+  concurrency = 3,
 ): Promise<number> => {
-  const queue = urls.slice();
-  let failed = 0;
+  const wanted = new Set(missing);
+  const index = await fetch(PACK_INDEX_URL, { cache: 'no-cache', signal });
+  if (!index.ok) throw new Error(`pack index ${index.status}`);
+  const packs = ((await index.json()) as DiagramPack[]).filter((pack) => pack.images.some(([url]) => wanted.has(url)));
+  let saved = 0;
   const worker = async () => {
-    for (let url = queue.shift(); url && !signal.aborted; url = queue.shift()) {
+    for (let pack = packs.shift(); pack && !signal.aborted; pack = packs.shift()) {
       try {
-        const response = await fetch(url, { cache: 'reload', signal });
+        const response = await fetch(pack.file, { signal });
         if (!response.ok) throw new Error(String(response.status));
-        await cache.put(url, response);
-        onSaved();
+        const data = await response.arrayBuffer();
+        if (data.byteLength !== pack.images.reduce((sum, [, bytes]) => sum + bytes, 0)) throw new Error('incomplete pack');
+        let offset = 0;
+        let count = 0;
+        for (const [url, bytes] of pack.images) {
+          if (wanted.has(url)) {
+            await cache.put(url, new Response(data.slice(offset, offset + bytes), { headers: { 'Content-Type': 'image/webp' } }));
+            count += 1;
+          }
+          offset += bytes;
+        }
+        saved += count;
+        onSaved(count);
       } catch {
-        failed += 1;
+        // Counted as not saved below; the next tap retries only what is missing.
       }
     }
   };
   await Promise.all(Array.from({ length: concurrency }, worker));
-  return failed;
+  return missing.length - saved;
 };

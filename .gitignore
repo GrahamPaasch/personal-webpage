@@ -27,3 +27,6 @@ __pycache__/
 
 codex-ralph/plans/last-message.txt
 .aider*
+
+# Built by scripts/patternpals/pack_diagrams.mjs
+/public/patternpals/packs/

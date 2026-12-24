@@ -52,10 +52,10 @@ export default function PatternPalsOffline() {
       const cache = await caches.open(DIAGRAM_CACHE);
       const missing = await getMissingDiagrams(cache);
       setSaved(TOTAL - missing.length);
-      const failed = await downloadDiagrams(cache, missing, () => setSaved((count) => (count ?? 0) + 1), controller.signal);
+      const failed = await downloadDiagrams(cache, missing, (more) => setSaved((count) => (count ?? 0) + more), controller.signal);
       if (failed > 0 && !controller.signal.aborted) setProblem(`${failed} didn’t download. Tap to try those again.`);
     } catch {
-      setProblem('The download stopped. Your browser may be out of storage.');
+      if (!controller.signal.aborted) setProblem('The download didn’t start. Check your connection and try again.');
     }
     setDownloading(false);
   }, []);
