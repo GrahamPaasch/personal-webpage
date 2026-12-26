@@ -24,6 +24,7 @@ const STATIC_APP_DIRS = [
   'cascade/play',
   'ttl',
   'create-now',
+  'downloads',
   'labs/ai-fabric',
   'labs/bgp-vs-ospf',
   'labs/srv6-no-routing',
