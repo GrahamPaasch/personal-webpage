@@ -35,6 +35,7 @@ const STATIC_APP_DIRS = [
   'juggling/ed-feed',
   'juggling/extra-club-patterns',
   'juggling/vr',
+  'knex/camper',
   'panelclash',
   'sidewalks-of-rage',
   'stitch',

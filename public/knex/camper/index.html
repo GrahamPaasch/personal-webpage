@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K'NEX Pop-Up Camper: free step-by-step directions</title><meta name="description" content="Free picture directions for a K'NEX pop-up camper with two wheels, a hitch and beds at both ends. 50 rods, 40 connectors.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 15L7 6h14l6 9z' fill='%23f47a20'/%3E%3Cpath d='M6 15h16v8h9v2H6z' fill='%231c4fa8'/%3E%3Ccircle cx='14' cy='26' r='4'/%3E%3C/svg%3E">
+<style>
+body{font:19px/1.45 system-ui,sans-serif;margin:0;background:#f3f1ec;color:#222}main{max-width:680px;margin:auto;padding:16px}
+h1{margin:.2em 0;font-size:1.7em}h2{margin:0 0 .3em;font-size:1.25em}
+section{background:#fff;border-radius:14px;padding:16px;margin:16px 0}section.done{opacity:.5}
+svg{display:block;width:100%;max-height:75vh;background:#e9edf0;border-radius:10px;margin:10px 0}
+button{font:inherit;padding:12px;border-radius:10px;border:2px solid #c33;background:#fff;color:#222;flex:1}button.on{background:#c33;color:#fff}
+.row{display:flex;gap:10px}.p{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #eee}.p b{min-width:2.2em;text-align:right;font-size:1.2em}
+.p svg{width:64px;height:48px;flex:none;margin:0}label{display:block;padding:10px 0 0;font-weight:600}input{width:24px;height:24px;vertical-align:middle;margin-right:8px}.n{color:#555;font-size:.9em}
+</style></head><body><main>
+<h1>K'NEX Pop-Up Camper</h1>
+<p>The kind you tow behind a truck: two wheels, a hitch on the front, a low box, and a tent top with a bed sticking out each end. It's a bit under two feet long.</p>
+<p class="n">Drawn by Cadence, my AI voice agent, from K'NEX rod sizes. My nephew and I built one on December 26, 2026.</p>
+<p><a href="/writings/knex-pop-up-camper">The story behind it</a></p><p><img src="/images/knex/pop-up-camper.jpg" alt="The finished K'NEX pop-up camper on a coffee table" style="width:100%;border-radius:14px"></p><div id="out"></div></main><script>
+const RC={yellow:'#efb800',red:'#c9202c',gray:'#8b9494',blue:'#1c4fa8'},CC={white:'#fff',yellow:'#ffd21f',red:'#e2333d',green:'#12935a',orange:'#f47a20',blue:'#2c62c9'};
+const LEN={blue:'about 2⅛ in',yellow:'about 3⅜ in',red:'about 5⅛ in',gray:'about 7½ in'};
+const CN={white:'white, full circle, 8 slots',yellow:'yellow, half circle, 5 slots',green:'green, 4 slots',red:'red, 3 slots',orange:'orange, straight, 2 slots',blue:'blue or purple, the kind that slot together'};
+const ARMS={white:[0,45,90,135,180,225,270,315],yellow:[0,45,90,135,180],green:[0,45,90,135],red:[45,90,135],orange:[0,180],blue:[0,45,90,135,180,225,270]};
+const R=(c,a,b,g)=>({c,a,b,g}),rot=([x,y],k)=>{while(k--)[x,y]=[-y,x];return[x,y]};
+const four=(c,a,b,g)=>[0,1,2,3].map(k=>R(c,rot(a,k),rot(b,k),g));
+const S=100;
+function rods(m,g,ox=0,oy=0){return m.r.filter(e=>e.g<=g).map(e=>{let[a,b]=[e.a,e.b],d=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/d*.1,(b[1]-a[1])/d*.1];
+ return`<line x1="${(a[0]+u[0]+ox)*S}" y1="${-(a[1]+u[1]+oy)*S}" x2="${(b[0]-u[0]+ox)*S}" y2="${-(b[1]-u[1]+oy)*S}" stroke="${RC[e.c]}" stroke-width="7" stroke-linecap="round" opacity="${e.g<g?.4:1}"/>`}).join('')}
+function conn(c,x,y,dirs,op=1){return`<g transform="translate(${x*S},${-y*S})" opacity="${op}">${dirs.map(a=>{let t=a*Math.PI/180,q=[Math.cos(t)*17,-Math.sin(t)*17];return`<line x2="${q[0]}" y2="${q[1]}" stroke="#333" stroke-width="9" stroke-linecap="round"/><line x2="${q[0]}" y2="${q[1]}" stroke="${CC[c]}" stroke-width="6" stroke-linecap="round"/>`}).join('')}<circle r="8" fill="${CC[c]}" stroke="#333" stroke-width="1.5"/><circle r="3" fill="#333"/></g>`}
+// rotate the connector so its slots cover every rod that meets there
+function dirs(m,c,p,miss){let need=[];for(const e of m.r)for(const[a,b]of[[e.a,e.b],[e.b,e.a]])if(Math.hypot(a[0]-p[0],a[1]-p[1])<.01)need.push((Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*4/Math.PI)*45+360)%360);
+ for(let r=0;r<360;r+=45){let d=ARMS[c].map(a=>(a+r)%360);if(need.every(n=>d.includes(n))&&(miss==null||!d.includes(miss)))return d}console.error('BADFIT',c,p,need);window.bad=1;return[]}
+function draw(m,g,ox=0,oy=0){return rods(m,g,ox,oy)+m.n.filter(n=>n[2]<=g).map(n=>conn(n[0],n[1][0]+ox,n[1][1]+oy,dirs(m,n[0],n[1],n[3]),n[2]<g?.55:1)).join('')}
+const svg=(b,x,y,w,h)=>`<svg viewBox="${x*S} ${y*S} ${w*S} ${h*S}">${b}</svg>`;
+const ln=(x1,y1,x2,y2,c,w=7)=>`<line x1="${x1*S}" y1="${y1*S}" x2="${x2*S}" y2="${y2*S}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tx=(t,x,y)=>`<text x="${x*S}" y="${y*S}" font-size="15" text-anchor="middle" fill="#222">${t}</text>`;
+
+
+const Y=(a,b,g)=>R('yellow',a,b,g),B=(a,b,g)=>R('blue',a,b,g),h=Math.SQRT1_2,t=h+1;
+const side={r:[Y([0,0],[1,0],1),Y([1,0],[2,0],1),Y([2,0],[3,0],1),
+ B([0,0],[0,h],2),B([1,0],[1,h],2),B([2,0],[2,h],2),B([3,0],[3,h],2),Y([0,h],[1,h],2),Y([1,h],[2,h],2),Y([2,h],[3,h],2),
+ Y([-1,h],[0,h],3),Y([3,h],[4,h],3),
+ Y([0,h],[0,t],4),Y([3,h],[3,t],4),Y([0,t],[1,t],4),Y([1,t],[2,t],4),Y([2,t],[3,t],4),R('red',[-1,h],[0,t],4),R('red',[4,h],[3,t],4),
+ B([1,0],[1.5,-.5],5),B([2,0],[1.5,-.5],5)],
+ n:[['blue',[0,0],1,180],['white',[1,0],1],['white',[2,0],1],['blue',[3,0],1,0],
+ ['white',[0,h],2],['yellow',[1,h],2],['yellow',[2,h],2],['white',[3,h],2],['red',[-1,h],3],['red',[4,h],3],
+ ['blue',[0,t],4,180],['orange',[1,t],4],['orange',[2,t],4],['blue',[3,t],4,0],['red',[1.5,-.5],5]]};
+// tongue seen from above: x forward, y across
+const tongue={r:[Y([0,-.5],[0,.5],1),B([0,.5],[.5,0],2),B([0,-.5],[.5,0],2),Y([.5,0],[1.5,0],2)],n:[['blue',[0,.5],1,180],['blue',[0,-.5],1,180],['white',[.5,0],2],['orange',[1.5,0],2]]};
+const P={},Q={};side.r.forEach(e=>P[e.c]=(P[e.c]||0)+2);side.n.forEach(n=>Q[n[0]]=(Q[n[0]]||0)+(n[0]=='blue'?4:2));
+P.yellow+=5;P.blue+=2;P.gray=1;Q.white++;Q.orange++;window.counts=[P,Q];
+const wh=(x,y)=>`<circle cx="${x*S}" cy="${-y*S}" r="36" fill="#8b9494" stroke="#222" stroke-width="12"/><circle r="4" cx="${x*S}" cy="${-y*S}" fill="#222"/>`;
+const parts=`<section><h2>Parts to pull out</h2>${['yellow','red','gray','blue'].map(c=>`<div class="p"><b>${P[c]}</b><svg viewBox="0 0 64 48">${ln(.08,.24,({blue:.24,yellow:.34,red:.46,gray:.56})[c],.24,RC[c])}</svg><span>${c} rod${P[c]>1?'s':''}, ${LEN[c]}</span></div>`).join('')}${Object.keys(CN).filter(c=>Q[c]).map(c=>`<div class="p"><b>${Q[c]}</b><svg viewBox="-32 -24 64 48">${conn(c,0,0,ARMS[c])}</svg><span>${CN[c]}</span></div>`).join('')}<div class="p"><b>2</b><svg viewBox="-40 -30 80 60"><circle r="20" fill="#8b9494" stroke="#222" stroke-width="8"/></svg><span>wheels, the biggest matching pair you have</span></div>
+<p>Plus 2 small connectors to use as end stoppers.</p><p><b>Running short?</b> A flat connector with more slots can stand in for a flat one with fewer. If you're low on blue rods, leave out the two middle posts in step 2 on each side. That saves 4.</p></section>`;
+const v=(g,x='')=>svg(draw(side,g)+x,-1.35,-2.1,5.7,g>4?3.1:2.4);
+// whole trailer from the side, tongue drawn edge-on
+const hitch=ln(3.1,0,3.4,0,RC.blue)+ln(3.6,0,4.4,0,RC.yellow)+conn('white',3.5,0,[0,180])+conn('orange',4.5,0,[0,180]);
+const whole=svg(draw(side,5)+hitch+wh(1.5,-.5)+tx('hitch',4.5,.3)+tx('bed',-.7,-.95)+tx('bed',3.7,-.95),-1.35,-2.1,6.2,3.2);
+const end=[-.5,.5].map(x=>ln(x,0,x,-h,RC.blue,9)+ln(x,-h,x,-t,RC.yellow,9)+ln(x,0,x,.5,RC.blue,9)).join('')+ln(-.42,0,.42,0,RC.yellow)+ln(-.42,-t,.42,-t,RC.yellow)+tx('joining rod',0,-t-.1)+tx('joining rod',0,-.1);
+const st=[['The floor of one side','Lay 3 yellow rods in a line. Put white connectors at the two middle joints. At each end, use a blue or purple connector.',v(1)],
+['The low box','Stand 4 blue rods up from the floor. Cap them with white, yellow, yellow, white. Join the tops with 3 more yellow rods.',v(2)],
+['Beds that slide out','Add a yellow rod sticking straight out from each top corner of the box. Put a red connector on each tip.',v(3)],
+['Pop the top','Stand a yellow rod on each white corner of the box. Join them across the top with 3 yellow rods, using orange connectors in the middle and a blue or purple one at each end. Then run a red rod from each end of the roof down to the tip of each bed. That makes the tent shape.',v(4)],
+['Wheel holder','Under the middle, make a V from 2 blue rods with a red connector at the point. The axle goes through the center hole of that red connector.',v(5)],
+['Do it again','Build a second side exactly the same. This is a good one to split up between two people.',''],
+['Join the two sides','Slot a second blue or purple connector into each of the 4 blue or purple corners on both sides, lying flat, so there is an open slot facing the other side. Then snap 4 yellow rods across: floor back, floor front, roof back and roof front.',svg(end,-1.2,-2.1,2.4,2.8)+'<p class="n">Looking from the back.</p>'],
+['The hitch','At the front of the floor, snap a blue rod into the slanted slot on each flat corner connector so the two rods meet in a point. Join them with a white connector. Add a yellow rod straight ahead, with an orange connector on the tip.',svg(draw(tongue,2)+tx('front of the floor',-.02,-.85),-1,-1.05,2.9,2)+'<p class="n">Looking down from above.</p>'],
+['Axle and wheels','Slide the gray rod through both wheel holders. Put a wheel on each end, then a small connector as a stopper so it can\'t fall off. Leave a little gap so the wheels spin.',whole],
+['Hook it up','With only two wheels it will tip onto its hitch, just like a real one. Rest the hitch on the back of a toy truck and tow it. Drape a cloth or paper over the top for the tent.','']];
+out.innerHTML=parts+st.map((s,i)=>`<section><h2>${i+1}. ${s[0]}</h2><p>${s[1]}</p>${s[2]}<label><input type="checkbox" onchange="this.closest('section').classList.toggle('done',this.checked)">Done</label></section>`).join('');
+document.body.dataset.check=(window.bad?'BAD ':'OK ')+JSON.stringify(window.counts);
+</script></body></html>
