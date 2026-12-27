@@ -76,11 +76,25 @@ function createPgStorage(conn: string): StorageImpl {
     }
   }
 
-  const ready = ensureSchema();
+  // Create the table on first use, not at import. Importing this module
+  // eagerly opened a connection, so `next build` (which imports every route
+  // while collecting page data) connected to the production database on each
+  // deploy. A failed attempt is forgotten, so the next request retries instead
+  // of a single cold-start blip failing every later request on the instance.
+  let ready: Promise<void> | null = null;
+  function ensureReady(): Promise<void> {
+    if (!ready) {
+      ready = ensureSchema().catch((error) => {
+        ready = null;
+        throw error;
+      });
+    }
+    return ready;
+  }
 
   return {
     async listGraffiti() {
-      await ready;
+      await ensureReady();
       const res = await pool.query(
         'SELECT id, payload, created_at FROM graffiti_tags ORDER BY created_at ASC',
       );
@@ -91,7 +105,7 @@ function createPgStorage(conn: string): StorageImpl {
       }));
     },
     async addGraffiti(payload) {
-      await ready;
+      await ensureReady();
       const id = randomUUID();
       const createdAt = new Date().toISOString();
       await pool.query(
@@ -101,7 +115,7 @@ function createPgStorage(conn: string): StorageImpl {
       return { id, payload, createdAt };
     },
     async clearGraffiti() {
-      await ready;
+      await ensureReady();
       await pool.query('DELETE FROM graffiti_tags');
     },
   };
