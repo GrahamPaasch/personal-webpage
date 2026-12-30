@@ -36,6 +36,8 @@ const STATIC_APP_DIRS = [
   'juggling/extra-club-patterns',
   'juggling/vr',
   'knex/camper',
+  'lego/crocodile-island',
+  'lego/pieces',
   'panelclash',
   'sidewalks-of-rage',
   'stitch',
